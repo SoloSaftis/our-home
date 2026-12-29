@@ -1,0 +1,1657 @@
+{
+  "_about": "An invented property. No such house exists. Lengths are in metres, from the top left corner of each floor.",
+  "name": "Willow House",
+  "time_zone": "Europe/London",
+  "allow": {"change": true, "locks": true, "alarm": true},
+  "floors": [
+    {
+      "id": "ground",
+      "name": "Ground floor",
+      "rooms": [
+        {
+          "id": "kitchen",
+          "name": "Kitchen",
+          "kind": "kitchen",
+          "shape": [[6.6, 6.4], [13.1, 6.4], [13.1, 11.4], [6.6, 11.4]],
+          "windows": [[6.6, 8.8, 6.6, 10.8]],
+          "doors": [[6.8, 6.4, 7.7, 6.4], [11.7, 6.4, 12.8, 6.4], [8.2, 11.4, 12.4, 11.4], [13.1, 7.4, 13.1, 10.6]],
+          "furniture": [
+            {"kind": "cupboards", "at": [8.0, 6.46], "size": [3, 0.65]},
+            {"kind": "counter", "at": [5.185, 9.175], "size": [3.6, 0.65], "turn": 270},
+            {"kind": "stove", "at": [6.585, 7.92], "size": [0.8, 0.56], "turn": 270},
+            {"kind": "island", "at": [8.9, 8.325], "size": [2.8, 1.05]},
+            {"kind": "stool", "at": [9.18, 9.59], "size": [0.44, 0.46], "turn": 180},
+            {"kind": "stool", "at": [9.98, 9.59], "size": [0.44, 0.46], "turn": 180},
+            {"kind": "stool", "at": [10.78, 9.59], "size": [0.44, 0.46], "turn": 180},
+            {"kind": "plant", "at": [12.4, 10.7], "size": [0.5, 0.5], "look": "calathea"}
+          ],
+          "lights": [
+            {
+              "id": "pendant",
+              "name": "Island pendants",
+              "entity": "light.demo_pendant",
+              "fitting": "pendant",
+              "at": [10.3, 8.85],
+              "also": [[9.4, 8.85], [11.2, 8.85]],
+              "dim": true,
+              "color": true
+            },
+            {
+              "id": "worktop",
+              "name": "Worktop lights",
+              "entity": "light.demo_worktop",
+              "fitting": "strip",
+              "at": [6.8, 9.5],
+              "also": [[6.8, 8.3], [6.8, 10.7]],
+              "dim": true
+            },
+            {
+              "id": "kitchen_spots",
+              "name": "Ceiling spots",
+              "entity": "light.demo_kitchen_spots",
+              "fitting": "spots",
+              "at": [8.2, 7.8],
+              "also": [[12, 7.8], [8.2, 10.6], [12, 10.6]],
+              "dim": true
+            }
+          ],
+          "temperature": "sensor.demo_kitchen_temperature",
+          "humidity": "sensor.demo_kitchen_humidity",
+          "presence": "binary_sensor.demo_kitchen_presence",
+          "heating": {"entity": "climate.demo_kitchen", "at": [12.9, 6.6], "min": 15, "max": 23},
+          "openings": [{"id": "kitchen_door", "name": "Kitchen door", "entity": "binary_sensor.demo_kitchen_door"}]
+        },
+        {
+          "id": "utility",
+          "name": "Utility room",
+          "kind": "store",
+          "shape": [[6.6, 2.6], [9.7, 2.6], [9.7, 6.4], [6.6, 6.4]],
+          "windows": [],
+          "doors": [[6.6, 4.6, 6.6, 5.5], [9.7, 5.2, 9.7, 6.1], [8.7, 2.6, 9.5, 2.6]],
+          "furniture": [{"kind": "counter", "at": [6.76, 2.66], "size": [1.8, 0.62]}, {"kind": "cupboards", "at": [7.7, 5.83], "size": [1.0, 0.5], "turn": 180}],
+          "lights": [
+            {
+              "id": "utility_lamp",
+              "name": "Ceiling light",
+              "entity": "light.demo_utility_lamp",
+              "fitting": "spots",
+              "at": [7.7, 4.5],
+              "also": [[8.6, 3.6]]
+            }
+          ],
+          "temperature": "sensor.demo_utility_temperature",
+          "presence": "binary_sensor.demo_utility_presence"
+        },
+        {
+          "id": "plant_room",
+          "name": "Plant room",
+          "kind": "store",
+          "shape": [[6.6, 0], [9.7, 0], [9.7, 2.6], [6.6, 2.6]],
+          "windows": [[7.3, 0, 9.1, 0]],
+          "doors": [],
+          "furniture": [
+            {"kind": "tank", "at": [6.7, 1.8], "size": [0.7, 0.7], "turn": 180},
+            {"kind": "inverter", "at": [6.36, 1.0], "size": [0.8, 0.2], "turn": 270}
+          ],
+          "lights": [{"id": "plant_lamp", "name": "Ceiling light", "entity": "light.demo_plant_lamp", "fitting": "panel", "at": [8.2, 1.3]}],
+          "temperature": "sensor.demo_plant_room_temperature",
+          "presence": "binary_sensor.demo_plant_room_presence"
+        },
+        {
+          "id": "cloakroom",
+          "name": "Guest toilet",
+          "kind": "bath",
+          "shape": [[9.7, 0], [11.4, 0], [11.4, 3], [9.7, 3]],
+          "windows": [[10.1, 0, 11, 0]],
+          "doors": [[11.4, 1.7, 11.4, 2.5]],
+          "furniture": [
+            {"kind": "toilet", "at": [9.86, 0.69], "size": [0.42, 0.62], "turn": 270},
+            {"kind": "basin", "at": [9.9, 2.48], "size": [0.9, 0.46], "turn": 180}
+          ],
+          "lights": [{"id": "cloakroom_lamp", "name": "Ceiling light", "entity": "light.demo_cloakroom_lamp", "fitting": "spots", "at": [10.6, 1.5]}],
+          "temperature": "sensor.demo_cloakroom_temperature",
+          "presence": "binary_sensor.demo_cloakroom_presence"
+        },
+        {
+          "id": "front_hall",
+          "name": "Front hall",
+          "kind": "hall",
+          "shape": [[14.2, 0], [17.2, 0], [17.2, 6.4], [9.7, 6.4], [9.7, 3], [11.4, 3], [11.4, 1.2], [14.2, 1.2]],
+          "outer": "timber",
+          "windows": [[14.8, 0, 15.8, 0], [13.5, 1.2, 14, 1.2]],
+          "doors": [[12.2, 1.2, 13.3, 1.2], [13.6, 6.4, 15.4, 6.4]],
+          "furniture": [
+            {"kind": "stairs", "at": [16.03, 1.2], "size": [1.1, 4.0], "rails": ["left", "right"]},
+            {"kind": "wardrobe", "at": [9.47, 4.15], "size": [1.2, 0.6], "turn": 270},
+            {"kind": "bench", "at": [9.9, 3.08], "size": [1.3, 0.42]},
+            {"kind": "rug", "at": [11.95, 1.5], "size": [1.6, 2.2], "look": "plain"},
+            {"kind": "sideboard", "at": [14.93, 3.02], "size": [1.5, 0.36], "turn": 90, "look": "console"},
+            {"kind": "plant", "at": [14.4, 0.2], "size": [0.55, 0.55], "look": "pachira"}
+          ],
+          "lights": [
+            {"id": "chandelier", "name": "Ring pendant", "entity": "light.demo_chandelier", "fitting": "ring", "at": [13.4, 3.9], "dim": true},
+            {
+              "id": "stair_lamp",
+              "name": "Stair lights",
+              "entity": "light.demo_stair_lamp",
+              "fitting": "steps",
+              "at": [16.5, 3.2],
+              "also": [[16.5, 1.6], [16.5, 4.8]]
+            },
+            {"id": "coat_lamp", "name": "Coat area", "entity": "light.demo_coat_lamp", "fitting": "spots", "at": [10.9, 4.4], "also": [[10.9, 5.7]]}
+          ],
+          "temperature": "sensor.demo_front_hall_temperature",
+          "humidity": "sensor.demo_front_hall_humidity",
+          "presence": "binary_sensor.demo_front_hall_presence",
+          "heating": {"entity": "climate.demo_front_hall", "at": [17, 5.9], "min": 15, "max": 23},
+          "openings": [{"id": "front_door_contact", "name": "Front door", "entity": "binary_sensor.demo_front_door_contact"}]
+        },
+        {
+          "id": "study",
+          "name": "Office",
+          "kind": "work",
+          "shape": [[17.2, 0], [22, 0], [22, 2.8], [17.2, 2.8]],
+          "outer": "timber",
+          "windows": [[18.4, 0, 21, 0], [22, 0.7, 22, 2.1]],
+          "doors": [[17.2, 0.15, 17.2, 1.05]],
+          "furniture": [
+            {"kind": "desk", "at": [18.8, 0.325], "size": [1.8, 0.85]},
+            {"kind": "chair", "at": [19.4, 1.2], "size": [0.6, 0.6], "turn": 180, "look": "office"},
+            {"kind": "shelf", "at": [17.9, 2.36], "size": [3.4, 0.38], "turn": 180},
+            {"kind": "plant", "at": [21.25, 0.15], "size": [0.6, 0.6], "look": "potted"}
+          ],
+          "lights": [
+            {"id": "desk_lamp", "name": "Desk lamp", "entity": "light.demo_desk_lamp", "fitting": "desk", "at": [20.4, 0.75], "dim": true},
+            {
+              "id": "study_ceiling",
+              "name": "Ceiling spots",
+              "entity": "light.demo_study_ceiling",
+              "fitting": "spots",
+              "at": [18.4, 1.4],
+              "also": [[20.8, 1.4]],
+              "dim": true
+            }
+          ],
+          "temperature": "sensor.demo_study_temperature",
+          "humidity": "sensor.demo_study_humidity",
+          "presence": "binary_sensor.demo_study_presence",
+          "heating": {"entity": "climate.demo_study", "at": [17.4, 2.4], "min": 15, "max": 23}
+        },
+        {
+          "id": "cinema",
+          "name": "Family room",
+          "kind": "work",
+          "shape": [[17.2, 2.8], [22, 2.8], [22, 6.4], [17.2, 6.4]],
+          "windows": [[22, 3.8, 22, 5.4]],
+          "doors": [[20.9, 6.4, 21.8, 6.4]],
+          "furniture": [
+            {"kind": "screen", "at": [16.1, 4.56], "size": [2.5, 0.08], "turn": 270, "look": "cinema"},
+            {"kind": "rug", "at": [17.65, 3.6], "size": [2.6, 2], "turn": 90, "look": "plain"},
+            {"kind": "sofa", "at": [19.05, 4.1], "size": [2.6, 1], "turn": 90},
+            {"kind": "table", "at": [20.125, 5.93], "size": [0.45, 0.4], "look": "side"},
+            {"kind": "plant", "at": [21.3, 2.9], "size": [0.6, 0.6], "look": "potted"}
+          ],
+          "lights": [
+            {
+              "id": "cinema_floor",
+              "name": "Floor light",
+              "entity": "light.demo_cinema_floor",
+              "fitting": "skirting",
+              "at": [17.5, 3.1],
+              "also": [[17.5, 6.1], [21.7, 3.1]],
+              "dim": true,
+              "color": true
+            },
+            {
+              "id": "cinema_spots",
+              "name": "Ceiling spots",
+              "entity": "light.demo_cinema_spots",
+              "fitting": "spots",
+              "at": [18.4, 3.6],
+              "also": [[18.4, 5.6], [21.4, 3.6], [21.4, 5.6]],
+              "dim": true
+            },
+            {
+              "id": "screen_wall",
+              "name": "Screen wall",
+              "entity": "light.demo_screen_wall",
+              "fitting": "backlight",
+              "at": [17.32, 4.6],
+              "dim": true,
+              "color": true
+            }
+          ],
+          "temperature": "sensor.demo_cinema_temperature",
+          "humidity": "sensor.demo_cinema_humidity",
+          "presence": "binary_sensor.demo_cinema_presence",
+          "heating": {"entity": "climate.demo_cinema", "at": [21.8, 3.0], "min": 15, "max": 23},
+          "openings": [{"id": "cinema_window", "name": "Family room window", "entity": "binary_sensor.demo_cinema_window"}]
+        },
+        {
+          "id": "living_room",
+          "name": "Living room",
+          "kind": "living",
+          "shape": [[13.1, 6.4], [22, 6.4], [22, 11.4], [13.1, 11.4]],
+          "windows": [],
+          "doors": [[15.2, 11.4, 20.6, 11.4], [22, 7.6, 22, 10]],
+          "furniture": [
+            {"kind": "sideboard", "at": [16.18, 6.51], "size": [2.44, 0.5]},
+            {"kind": "screen", "at": [16.525, 6.51], "size": [1.75, 0.08]},
+            {"kind": "rug", "at": [15.55, 7.5], "size": [3.7, 2.5]},
+            {"kind": "sofa", "at": [15.95, 9.5], "size": [2.9, 1], "turn": 180},
+            {"kind": "table", "at": [16.8, 8.45], "size": [1.2, 0.6], "look": "coffee"},
+            {"kind": "armchair", "at": [14.78, 8.0], "size": [0.84, 1], "turn": 270},
+            {"kind": "armchair", "at": [20.775, 10.2], "size": [0.85, 1], "turn": 140, "look": "lounger"},
+            {"kind": "table", "at": [20.2, 10.15], "size": [0.4, 0.4], "look": "side"},
+            {"kind": "plant", "at": [13.2, 10.7], "size": [0.6, 0.6], "look": "potted"}
+          ],
+          "lights": [
+            {"id": "arc", "name": "Reading lamp", "entity": "light.demo_arc", "fitting": "floor", "at": [21.6, 11.05], "dim": true, "color": true},
+            {
+              "id": "wall_lights",
+              "name": "Wall light",
+              "entity": "light.demo_wall_lights",
+              "fitting": "backlight",
+              "at": [17.4, 6.52],
+              "dim": true,
+              "color": true
+            },
+            {
+              "id": "living_spots",
+              "name": "Ceiling spots",
+              "entity": "light.demo_living_spots",
+              "fitting": "spots",
+              "at": [14.4, 7.8],
+              "also": [[17.4, 8.75], [20.6, 7.8], [14.4, 10.4], [20.4, 10.4]],
+              "dim": true
+            }
+          ],
+          "temperature": "sensor.demo_living_room_temperature",
+          "humidity": "sensor.demo_living_room_humidity",
+          "presence": "binary_sensor.demo_living_room_presence",
+          "heating": {"entity": "climate.demo_living_room", "at": [13.3, 6.9], "min": 15, "max": 23},
+          "openings": [{"id": "living_door", "name": "Living room door", "entity": "binary_sensor.demo_living_door"}]
+        },
+        {
+          "id": "conservatory",
+          "name": "Garden room",
+          "kind": "garden",
+          "shape": [[22, 6.4], [26.2, 6.4], [26.2, 11.4], [22, 11.4]],
+          "outer": "glass",
+          "windows": [[22.4, 6.4, 25.8, 6.4], [26.2, 6.8, 26.2, 11]],
+          "doors": [[22.8, 11.4, 25.4, 11.4]],
+          "furniture": [
+            {"kind": "rug", "at": [22.9, 7.0], "size": [2.6, 3.2], "look": "plain"},
+            {"kind": "table", "at": [23.05, 8.1], "size": [2.3, 1], "turn": 90, "look": "dining"},
+            {"kind": "chair", "at": [23.16, 7.625], "size": [0.52, 0.55], "turn": 270},
+            {"kind": "chair", "at": [24.72, 7.625], "size": [0.52, 0.55], "turn": 90},
+            {"kind": "chair", "at": [23.16, 8.325], "size": [0.52, 0.55], "turn": 270},
+            {"kind": "chair", "at": [24.72, 8.325], "size": [0.52, 0.55], "turn": 90},
+            {"kind": "chair", "at": [23.16, 9.025], "size": [0.52, 0.55], "turn": 270},
+            {"kind": "chair", "at": [24.72, 9.025], "size": [0.52, 0.55], "turn": 90},
+            {"kind": "plant", "at": [22.3, 6.65], "size": [0.7, 0.7], "look": "pachira_tall"},
+            {"kind": "plant", "at": [25.425, 6.525], "size": [0.65, 0.65], "look": "potted"}
+          ],
+          "lights": [
+            {
+              "id": "conservatory_lights",
+              "name": "Table pendants",
+              "entity": "light.demo_conservatory_lights",
+              "fitting": "pendant",
+              "at": [24.2, 8.6],
+              "also": [[24.2, 7.85], [24.2, 9.35]],
+              "dim": true
+            }
+          ],
+          "temperature": "sensor.demo_conservatory_temperature",
+          "humidity": "sensor.demo_conservatory_humidity",
+          "presence": "binary_sensor.demo_conservatory_presence",
+          "heating": {"entity": "climate.demo_conservatory", "at": [25.9, 11.2], "min": 15, "max": 23},
+          "openings": [{"id": "garden_door", "name": "Garden door", "entity": "binary_sensor.demo_garden_door"}],
+          "beams": [[24.2, 6.4, 24.2, 11.4], [22, 7.85, 26.2, 7.85], [22, 9.35, 26.2, 9.35]]
+        },
+        {
+          "id": "garage",
+          "name": "Garage",
+          "kind": "garage",
+          "shape": [[0, 0.6], [6.6, 0.6], [6.6, 7.6], [0, 7.6]],
+          "windows": [[0, 2.4, 0, 4.2]],
+          "doors": [[0.9, 0.6, 5.7, 0.6], [4.6, 7.6, 5.5, 7.6]],
+          "furniture": [
+            {"kind": "car", "at": [1.44, 1.35], "size": [1.92, 4.7], "turn": 180},
+            {"kind": "bikes", "at": [5.0, 1.725], "size": [1.5, 1.75]},
+            {"kind": "rack", "at": [3.05, 7.05], "size": [1.1, 0.5], "turn": 180},
+            {"kind": "counter", "at": [0.8, 6.94], "size": [2, 0.6], "turn": 180},
+            {"kind": "charger", "at": [0.0, 5.5], "size": [0.32, 0.2], "turn": 270}
+          ],
+          "lights": [
+            {
+              "id": "garage_lamp",
+              "name": "Ceiling lights",
+              "entity": "light.demo_garage_lamp",
+              "fitting": "panel",
+              "at": [1.7, 2.4],
+              "also": [[4.9, 2.4], [1.7, 5.6], [4.9, 5.6]]
+            }
+          ],
+          "temperature": "sensor.demo_garage_temperature",
+          "presence": "binary_sensor.demo_garage_presence",
+          "openings": [{"id": "garage_side_contact", "name": "Garage side door", "entity": "binary_sensor.demo_garage_side_contact"}]
+        }
+      ]
+    },
+    {
+      "id": "upper",
+      "name": "Upper floor",
+      "rooms": [
+        {
+          "id": "room_ivy",
+          "name": "Ivy's room",
+          "kind": "bed",
+          "shape": [[6.6, 0], [9.7, 0], [9.7, 4.8], [6.6, 4.8]],
+          "windows": [[7.3, 0, 9.1, 0]],
+          "doors": [[8.7, 4.8, 9.5, 4.8]],
+          "furniture": [
+            {"kind": "rug", "at": [7.75, 1.65], "size": [1.6, 1.9]},
+            {"kind": "bed", "at": [6.71, 1.95], "size": [0.9, 1.9], "look": "clay"},
+            {"kind": "extra", "at": [8.775, 0.1], "size": [0.85, 0.8], "look": "tent"},
+            {"kind": "nightstand", "at": [6.725, 1.5], "size": [0.45, 0.4], "turn": 270},
+            {"kind": "desk", "at": [6.5, 0.475], "size": [1.0, 0.55], "turn": 270, "look": "child"},
+            {"kind": "chair", "at": [7.27, 0.51], "size": [0.46, 0.48], "turn": 90, "look": "child"},
+            {"kind": "wardrobe", "at": [8.44, 2.65], "size": [1.8, 0.6], "turn": 90},
+            {"kind": "shelf", "at": [6.9, 4.42], "size": [1.4, 0.32], "turn": 180, "look": "low"}
+          ],
+          "lights": [
+            {
+              "id": "ivy_lamp",
+              "name": "Night lamp",
+              "entity": "light.demo_ivy_lamp",
+              "fitting": "table",
+              "at": [6.95, 1.7],
+              "dim": true,
+              "color": true
+            },
+            {
+              "id": "ivy_spots",
+              "name": "Ceiling light",
+              "entity": "light.demo_ivy_spots",
+              "fitting": "spots",
+              "at": [8.2, 1.2],
+              "also": [[8.2, 3.4]],
+              "dim": true
+            }
+          ],
+          "temperature": "sensor.demo_room_ivy_temperature",
+          "humidity": "sensor.demo_room_ivy_humidity",
+          "presence": "binary_sensor.demo_room_ivy_presence",
+          "heating": {"entity": "climate.demo_room_ivy", "at": [9.5, 0.3], "min": 16, "max": 23},
+          "openings": [{"id": "ivy_window", "name": "Ivy's window", "entity": "binary_sensor.demo_ivy_window"}]
+        },
+        {
+          "id": "bath_ivy",
+          "name": "Ivy's bathroom",
+          "kind": "bath",
+          "shape": [[9.7, 0], [11.4, 0], [11.4, 3], [9.7, 3]],
+          "windows": [[10.1, 0, 11.0, 0]],
+          "doors": [[9.7, 1.1, 9.7, 1.9]],
+          "furniture": [
+            {"kind": "shower", "at": [9.76, 2.02], "size": [1.58, 0.92], "turn": 180},
+            {"kind": "basin", "at": [10.71, 1.27], "size": [0.8, 0.46], "turn": 90},
+            {"kind": "toilet", "at": [10.82, 0.34], "size": [0.42, 0.62], "turn": 90}
+          ],
+          "lights": [
+            {"id": "ivy_bath_mirror", "name": "Mirror light", "entity": "light.demo_ivy_bath_mirror", "fitting": "backlight", "at": [11.28, 1.5]},
+            {
+              "id": "ivy_bath_spots",
+              "name": "Ceiling spots",
+              "entity": "light.demo_ivy_bath_spots",
+              "fitting": "spots",
+              "at": [10.55, 2.45],
+              "also": [[10.55, 0.9]],
+              "dim": true
+            }
+          ],
+          "temperature": "sensor.demo_bath_ivy_temperature",
+          "humidity": "sensor.demo_bath_ivy_humidity",
+          "presence": "binary_sensor.demo_bath_ivy_presence",
+          "heating": {"entity": "climate.demo_bath_ivy", "at": [10.55, 0.15], "min": 18, "max": 25}
+        },
+        {
+          "id": "landing",
+          "name": "Landing",
+          "kind": "hall",
+          "shape": [[11.4, 0], [17.2, 0], [17.2, 6.4], [6.6, 6.4], [6.6, 4.8], [9.7, 4.8], [9.7, 3], [11.4, 3]],
+          "windows": [[12, 0, 15.6, 0], [6.6, 5.2, 6.6, 6]],
+          "doors": [],
+          "furniture": [
+            {"kind": "stairs", "at": [16.03, 1.2], "size": [1.1, 4.0], "rails": ["left", "right"]},
+            {"kind": "shelf", "at": [9.14, 3.72], "size": [1.6, 0.36], "turn": 270},
+            {"kind": "rug", "at": [12.3, 1.0], "size": [2.2, 1.8], "look": "plain"},
+            {"kind": "picture", "at": [10.95, 1.65], "size": [1.0, 0.7], "turn": 270, "look": "art3"},
+            {"kind": "armchair", "at": [12.265, 0.675], "size": [0.85, 0.95], "turn": 320},
+            {"kind": "table", "at": [13.225, 0.4], "size": [0.45, 0.4], "look": "side"},
+            {"kind": "plant", "at": [11.58, 0.2], "size": [0.55, 0.55], "look": "pachira"}
+          ],
+          "lights": [
+            {
+              "id": "landing_spots",
+              "name": "Ceiling spots",
+              "entity": "light.demo_landing_spots",
+              "fitting": "spots",
+              "at": [13.4, 2],
+              "also": [[8, 5.6], [10.6, 5.2], [14.4, 5.6]],
+              "dim": true
+            }
+          ],
+          "temperature": "sensor.demo_landing_temperature",
+          "humidity": "sensor.demo_landing_humidity",
+          "presence": "binary_sensor.demo_landing_presence",
+          "heating": {"entity": "climate.demo_landing", "at": [11.6, 3.6], "min": 15, "max": 23},
+          "openings": [{"id": "landing_window", "name": "Landing window", "entity": "binary_sensor.demo_landing_window"}]
+        },
+        {
+          "id": "room_theo",
+          "name": "Theo's room",
+          "kind": "bed",
+          "shape": [[6.6, 6.4], [9.7, 6.4], [9.7, 11.4], [6.6, 11.4]],
+          "windows": [[7.2, 11.4, 9.2, 11.4]],
+          "doors": [[8.7, 6.4, 9.5, 6.4]],
+          "furniture": [
+            {"kind": "rug", "at": [7.75, 7.65], "size": [1.6, 1.9], "look": "plain"},
+            {"kind": "bed", "at": [6.71, 7.695], "size": [0.9, 2.05], "turn": 180, "look": "blue"},
+            {"kind": "extra", "at": [8.95, 10.6], "size": [0.5, 0.5], "look": "telescope"},
+            {"kind": "nightstand", "at": [6.725, 9.78], "size": [0.45, 0.4], "turn": 270},
+            {"kind": "desk", "at": [6.43, 10.5], "size": [1.1, 0.6], "turn": 270},
+            {"kind": "chair", "at": [7.24, 10.525], "size": [0.52, 0.55], "turn": 90},
+            {"kind": "wardrobe", "at": [6.7, 6.46], "size": [1.8, 0.6]},
+            {"kind": "shelf", "at": [8.88, 8.44], "size": [1.2, 0.32], "turn": 90}
+          ],
+          "lights": [
+            {
+              "id": "theo_lamp",
+              "name": "Bedside lamp",
+              "entity": "light.demo_theo_lamp",
+              "fitting": "table",
+              "at": [6.95, 9.98],
+              "dim": true,
+              "color": true
+            },
+            {"id": "theo_desk", "name": "Desk lamp", "entity": "light.demo_theo_desk", "fitting": "desk", "at": [6.9, 10.45], "dim": true},
+            {
+              "id": "theo_spots",
+              "name": "Ceiling spots",
+              "entity": "light.demo_theo_spots",
+              "fitting": "spots",
+              "at": [8.4, 7.8],
+              "also": [[8.4, 10.2]],
+              "dim": true
+            }
+          ],
+          "temperature": "sensor.demo_room_theo_temperature",
+          "humidity": "sensor.demo_room_theo_humidity",
+          "presence": "binary_sensor.demo_room_theo_presence",
+          "heating": {"entity": "climate.demo_room_theo", "at": [9.5, 11.2], "min": 16, "max": 23},
+          "openings": [{"id": "theo_window", "name": "Theo's window", "entity": "binary_sensor.demo_theo_window"}]
+        },
+        {
+          "id": "laundry",
+          "name": "Laundry",
+          "kind": "store",
+          "shape": [[9.7, 6.4], [13.1, 6.4], [13.1, 8.4], [9.7, 8.4]],
+          "windows": [],
+          "doors": [[11, 6.4, 11.9, 6.4]],
+          "furniture": [
+            {"kind": "washer", "at": [9.82, 7.72], "size": [0.62, 0.62], "turn": 180},
+            {"kind": "washer", "at": [10.45, 7.72], "size": [0.62, 0.62], "turn": 180},
+            {"kind": "counter", "at": [11.1, 7.72], "size": [1.9, 0.62], "turn": 180}
+          ],
+          "lights": [
+            {
+              "id": "laundry_lamp",
+              "name": "Ceiling light",
+              "entity": "light.demo_laundry_lamp",
+              "fitting": "spots",
+              "at": [10.6, 7.3],
+              "also": [[12.2, 7.3]]
+            }
+          ],
+          "temperature": "sensor.demo_laundry_temperature",
+          "presence": "binary_sensor.demo_laundry_presence"
+        },
+        {
+          "id": "bath_theo",
+          "name": "Theo's bathroom",
+          "kind": "bath",
+          "shape": [[9.7, 8.4], [11.4, 8.4], [11.4, 11.4], [9.7, 11.4]],
+          "windows": [[10.1, 11.4, 11.0, 11.4]],
+          "doors": [[9.7, 9.5, 9.7, 10.3]],
+          "furniture": [
+            {"kind": "shower", "at": [9.76, 8.46], "size": [1.58, 0.92]},
+            {"kind": "basin", "at": [10.71, 9.67], "size": [0.8, 0.46], "turn": 90},
+            {"kind": "toilet", "at": [10.82, 10.44], "size": [0.42, 0.62], "turn": 90}
+          ],
+          "lights": [
+            {"id": "theo_bath_mirror", "name": "Mirror light", "entity": "light.demo_theo_bath_mirror", "fitting": "backlight", "at": [11.28, 9.9]},
+            {
+              "id": "theo_bath_spots",
+              "name": "Ceiling spots",
+              "entity": "light.demo_theo_bath_spots",
+              "fitting": "spots",
+              "at": [10.55, 8.95],
+              "also": [[10.55, 10.5]],
+              "dim": true
+            }
+          ],
+          "temperature": "sensor.demo_bath_theo_temperature",
+          "humidity": "sensor.demo_bath_theo_humidity",
+          "presence": "binary_sensor.demo_bath_theo_presence",
+          "heating": {"entity": "climate.demo_bath_theo", "at": [10.55, 11.25], "min": 18, "max": 25}
+        },
+        {
+          "id": "bath_nora",
+          "name": "Nora's bathroom",
+          "kind": "bath",
+          "shape": [[11.4, 8.4], [13.1, 8.4], [13.1, 11.4], [11.4, 11.4]],
+          "windows": [[11.8, 11.4, 12.7, 11.4]],
+          "doors": [[13.1, 9.5, 13.1, 10.3]],
+          "furniture": [
+            {"kind": "shower", "at": [11.46, 8.46], "size": [1.58, 0.92]},
+            {"kind": "basin", "at": [11.29, 9.67], "size": [0.8, 0.46], "turn": 270},
+            {"kind": "toilet", "at": [11.56, 10.44], "size": [0.42, 0.62], "turn": 270}
+          ],
+          "lights": [
+            {"id": "nora_bath_mirror", "name": "Mirror light", "entity": "light.demo_nora_bath_mirror", "fitting": "backlight", "at": [11.52, 9.9]},
+            {
+              "id": "nora_bath_spots",
+              "name": "Ceiling spots",
+              "entity": "light.demo_nora_bath_spots",
+              "fitting": "spots",
+              "at": [12.25, 8.95],
+              "also": [[12.25, 10.5]],
+              "dim": true
+            }
+          ],
+          "temperature": "sensor.demo_bath_nora_temperature",
+          "humidity": "sensor.demo_bath_nora_humidity",
+          "presence": "binary_sensor.demo_bath_nora_presence",
+          "heating": {"entity": "climate.demo_bath_nora", "at": [12.25, 11.25], "min": 18, "max": 25}
+        },
+        {
+          "id": "room_nora",
+          "name": "Nora's room",
+          "kind": "bed",
+          "shape": [[13.1, 6.4], [16.1, 6.4], [16.1, 11.4], [13.1, 11.4]],
+          "windows": [],
+          "doors": [[13.3, 6.4, 14.1, 6.4], [13.7, 11.4, 15.5, 11.4]],
+          "furniture": [
+            {"kind": "rug", "at": [13.6, 7.65], "size": [1.6, 2.1]},
+            {"kind": "bed", "at": [14.82, 7.695], "size": [1.2, 2.05], "turn": 180, "look": "plum"},
+            {"kind": "extra", "at": [13.2, 8.85], "size": [0.4, 0.4], "turn": 250, "look": "guitar"},
+            {"kind": "nightstand", "at": [15.575, 9.78], "size": [0.45, 0.4], "turn": 90},
+            {"kind": "desk", "at": [12.9, 7.8], "size": [1.2, 0.6], "turn": 270},
+            {"kind": "chair", "at": [13.67, 7.825], "size": [0.52, 0.55], "turn": 90},
+            {"kind": "wardrobe", "at": [14.4, 6.46], "size": [1.6, 0.6]},
+            {"kind": "picture", "at": [15.65, 10.3], "size": [0.7, 0.9], "turn": 90, "look": "art1"}
+          ],
+          "lights": [
+            {
+              "id": "nora_lamp",
+              "name": "Bedside lamp",
+              "entity": "light.demo_nora_lamp",
+              "fitting": "table",
+              "at": [15.8, 9.98],
+              "dim": true,
+              "color": true
+            },
+            {"id": "nora_desk", "name": "Desk lamp", "entity": "light.demo_nora_desk", "fitting": "desk", "at": [13.4, 7.7], "dim": true},
+            {
+              "id": "nora_spots",
+              "name": "Ceiling spots",
+              "entity": "light.demo_nora_spots",
+              "fitting": "spots",
+              "at": [14.4, 7.4],
+              "also": [[14.4, 10.2]],
+              "dim": true
+            }
+          ],
+          "temperature": "sensor.demo_room_nora_temperature",
+          "humidity": "sensor.demo_room_nora_humidity",
+          "presence": "binary_sensor.demo_room_nora_presence",
+          "heating": {"entity": "climate.demo_room_nora", "at": [13.3, 10.9], "min": 16, "max": 23},
+          "openings": [{"id": "nora_door", "name": "Nora's balcony door", "entity": "binary_sensor.demo_nora_door"}]
+        },
+        {
+          "id": "main_bedroom",
+          "name": "Main bedroom",
+          "kind": "bed",
+          "shape": [[16.1, 6.4], [22, 6.4], [22, 11.4], [16.1, 11.4]],
+          "windows": [[22, 7.4, 22, 9.6]],
+          "doors": [[16.25, 6.4, 17.1, 6.4], [17.8, 11.4, 20.4, 11.4]],
+          "furniture": [
+            {"kind": "rug", "at": [16.75, 7.35], "size": [2.3, 3.3]},
+            {"kind": "bed", "at": [16.32, 7.9], "size": [1.9, 2.2], "turn": 270},
+            {"kind": "nightstand", "at": [16.17, 7.54], "size": [0.5, 0.42], "turn": 270},
+            {"kind": "nightstand", "at": [16.17, 10.04], "size": [0.5, 0.42], "turn": 270},
+            {"kind": "bench", "at": [17.9, 8.775], "size": [1.5, 0.45], "turn": 270},
+            {"kind": "armchair", "at": [20.825, 10.15], "size": [0.85, 1], "turn": 130, "look": "lounger"},
+            {"kind": "table", "at": [21.3, 9.675], "size": [0.4, 0.35], "look": "side"},
+            {"kind": "drawers", "at": [21.17, 6.775], "size": [1.0, 0.45], "turn": 90},
+            {"kind": "picture", "at": [15.43, 8.5], "size": [1.5, 1], "turn": 270, "look": "art2"}
+          ],
+          "lights": [
+            {
+              "id": "bedside",
+              "name": "Bedside lamps",
+              "entity": "light.demo_bedside",
+              "fitting": "table",
+              "at": [16.42, 7.75],
+              "also": [[16.42, 10.25]],
+              "dim": true,
+              "color": true
+            },
+            {
+              "id": "bedroom_ceiling",
+              "name": "Ceiling spots",
+              "entity": "light.demo_bedroom_ceiling",
+              "fitting": "spots",
+              "at": [17.4, 7.3],
+              "also": [[19.8, 7.3], [19.8, 10], [17.4, 10.7]],
+              "dim": true,
+              "color": true
+            }
+          ],
+          "temperature": "sensor.demo_main_bedroom_temperature",
+          "humidity": "sensor.demo_main_bedroom_humidity",
+          "presence": "binary_sensor.demo_main_bedroom_presence",
+          "heating": {"entity": "climate.demo_main_bedroom", "at": [21.8, 11.2], "min": 14, "max": 22},
+          "openings": [
+            {"id": "bedroom_window", "name": "Bedroom window", "entity": "binary_sensor.demo_bedroom_window"},
+            {"id": "balcony_door", "name": "Balcony door", "entity": "binary_sensor.demo_balcony_door"}
+          ]
+        },
+        {
+          "id": "dressing",
+          "name": "Walk-in wardrobe",
+          "kind": "dressing",
+          "shape": [[17.2, 2.8], [19.2, 2.8], [19.2, 6.4], [17.2, 6.4]],
+          "windows": [],
+          "doors": [[17.9, 6.4, 18.7, 6.4]],
+          "furniture": [{"kind": "wardrobe", "at": [15.87, 4.3], "size": [3.4, 0.6], "turn": 270}],
+          "lights": [
+            {
+              "id": "dressing_lamp",
+              "name": "Ceiling spots",
+              "entity": "light.demo_dressing_lamp",
+              "fitting": "spots",
+              "at": [18.5, 3.6],
+              "also": [[18.5, 5.4]]
+            }
+          ],
+          "temperature": "sensor.demo_dressing_temperature",
+          "presence": "binary_sensor.demo_dressing_presence"
+        },
+        {
+          "id": "bathroom",
+          "name": "Main bathroom",
+          "kind": "bath",
+          "shape": [[19.2, 2.8], [22, 2.8], [22, 6.4], [19.2, 6.4]],
+          "outer": "timber",
+          "windows": [[19.8, 2.8, 21.4, 2.8], [22, 3.6, 22, 4.6]],
+          "doors": [[19.5, 6.4, 20.3, 6.4]],
+          "furniture": [
+            {"kind": "bath", "at": [19.75, 3.0], "size": [1.7, 0.8]},
+            {"kind": "basin", "at": [18.81, 4.4], "size": [1.4, 0.5], "turn": 270},
+            {"kind": "shower", "at": [20.82, 5.22], "size": [1.1, 1.1], "turn": 180},
+            {"kind": "toilet", "at": [21.39, 4.34], "size": [0.42, 0.62], "turn": 90}
+          ],
+          "lights": [
+            {"id": "mirror", "name": "Mirror light", "entity": "light.demo_mirror", "fitting": "backlight", "at": [19.32, 4.65]},
+            {
+              "id": "bath_spots",
+              "name": "Ceiling spots",
+              "entity": "light.demo_bath_spots",
+              "fitting": "spots",
+              "at": [20.6, 3.6],
+              "also": [[20.6, 5.2]],
+              "dim": true
+            }
+          ],
+          "temperature": "sensor.demo_bathroom_temperature",
+          "humidity": "sensor.demo_bathroom_humidity",
+          "presence": "binary_sensor.demo_bathroom_presence",
+          "heating": {"entity": "climate.demo_bathroom", "at": [19.4, 3.1], "min": 18, "max": 25}
+        },
+        {
+          "id": "balcony",
+          "name": "Balcony",
+          "kind": "balcony",
+          "shape": [[13.1, 11.4], [22, 11.4], [22, 15.4], [13.1, 15.4]],
+          "windows": [],
+          "doors": [],
+          "furniture": [
+            {"kind": "lounge", "at": [19.15, 12.3], "size": [2.3, 0.9]},
+            {"kind": "table", "at": [19.8, 13.65], "size": [1, 0.6], "look": "outdoor"},
+            {"kind": "sunbed", "at": [16.825, 12.7], "size": [0.75, 2]},
+            {"kind": "sunbed", "at": [17.875, 12.7], "size": [0.75, 2]},
+            {"kind": "planting", "at": [15.875, 12.9], "size": [0.45, 2.2]},
+            {"kind": "lounge", "at": [13.8, 12.325], "size": [1.6, 0.85]},
+            {"kind": "table", "at": [14.25, 13.65], "size": [0.7, 0.5], "look": "outdoor"},
+            {"kind": "plant", "at": [13.475, 14.525], "size": [0.55, 0.55], "look": "bay"},
+            {"kind": "plant", "at": [21.175, 14.525], "size": [0.55, 0.55], "look": "bay"}
+          ],
+          "lights": [
+            {
+              "id": "balcony_lights",
+              "name": "Beam lights",
+              "entity": "light.demo_balcony_lights",
+              "fitting": "beam",
+              "at": [15.4, 15.1],
+              "also": [[19.8, 15.1], [15.4, 11.6], [19.8, 11.6]],
+              "dim": true
+            }
+          ],
+          "temperature": "sensor.demo_balcony_temperature",
+          "presence": "binary_sensor.demo_balcony_presence",
+          "posts": [[13.25, 15.25], [21.85, 15.25]]
+        }
+      ]
+    },
+    {
+      "id": "grounds",
+      "name": "Outside",
+      "outside": true,
+      "size": [40, 40],
+      "house": [4, 11],
+      "fall": {"from": 18, "to": 28, "by": 0.42},
+      "rooms": [
+        {
+          "id": "drive",
+          "name": "Drive",
+          "kind": "drive",
+          "shape": [
+            [4, 0],
+            [10.8, 0],
+            [10.8, 6.6],
+            [18.6, 6.6],
+            [18.6, 11],
+            [18.2, 11],
+            [18.2, 12.2],
+            [15.4, 12.2],
+            [15.4, 11],
+            [10.6, 11],
+            [10.6, 11.6],
+            [4, 11.6]
+          ],
+          "windows": [],
+          "doors": [],
+          "furniture": [{"kind": "planting", "at": [11.0, 10.15], "size": [3.6, 0.8]}],
+          "lights": [
+            {
+              "id": "drive_lamps",
+              "name": "Drive lamps",
+              "entity": "light.demo_drive_lamps",
+              "fitting": "bollard",
+              "at": [10.5, 2.4],
+              "also": [[10.5, 5.6], [4.3, 3.2], [4.3, 6.2], [4.3, 9]]
+            },
+            {
+              "id": "gate_lamp",
+              "name": "Gate lamps",
+              "entity": "light.demo_gate_lamp",
+              "fitting": "post",
+              "at": [4.25, 0.25],
+              "also": [[9.25, 0.25]]
+            },
+            {
+              "id": "porch_lights",
+              "name": "Entrance lights",
+              "entity": "light.demo_porch_lights",
+              "fitting": "soffit",
+              "at": [16.1, 11.5],
+              "dim": true,
+              "also": [[17.5, 11.5]]
+            },
+            {
+              "id": "front_walls",
+              "name": "Front wall lights",
+              "entity": "light.demo_front_walls",
+              "fitting": "updown",
+              "at": [4.45, 11.45],
+              "dim": true,
+              "also": [[10.05, 11.45], [14.9, 10.85]]
+            }
+          ],
+          "presence": "binary_sensor.demo_drive_presence",
+          "gate": {"leaves": [[4.45, 0.25], [9.05, 0.25]], "side": [[9.45, 0.25], [10.45, 0.25]], "posts": [[4.25, 0.25], [9.25, 0.25], [10.65, 0.25]]}
+        },
+        {
+          "id": "front_lawn",
+          "name": "Front lawn",
+          "kind": "lawn",
+          "shape": [[10.8, 0], [40, 0], [40, 11], [18.6, 11], [18.6, 6.6], [10.8, 6.6]],
+          "windows": [],
+          "doors": [],
+          "furniture": [
+            {"kind": "path", "at": [18.6, 8.0], "size": [13.8, 1.2]},
+            {"kind": "path", "at": [32.4, 9.2], "size": [1.2, 1.8]},
+            {"kind": "tree", "at": [25.2, 1.9], "size": [4.6, 4.6]},
+            {"kind": "tree", "at": [33.9, 4.3], "size": [4.2, 4.2]},
+            {"kind": "tree", "at": [12.6, 1.5], "size": [3.6, 3.6], "look": "birch"},
+            {"kind": "tree", "at": [14.9, 0.7], "size": [3, 3], "look": "birch"},
+            {"kind": "hedge", "at": [10.9, 0.15], "size": [29, 0.7]},
+            {"kind": "hedge", "at": [39.15, 1.2], "size": [0.7, 10]},
+            {"kind": "planting", "at": [22.5, 10.1], "size": [3.4, 0.8]},
+            {"kind": "planting", "at": [18.8, 10.1], "size": [2.0, 0.8]}
+          ],
+          "lights": [
+            {
+              "id": "path_lamps",
+              "name": "Path lamps",
+              "entity": "light.demo_path_lamps",
+              "fitting": "bollard",
+              "at": [19.5, 7.8],
+              "dim": true,
+              "color": true,
+              "also": [[23.2, 7.8], [26.9, 7.8], [30.6, 7.8]]
+            },
+            {
+              "id": "front_garden",
+              "name": "Front tree lights",
+              "entity": "light.demo_front_garden",
+              "fitting": "spike",
+              "at": [27.5, 5.6],
+              "also": [[14.8, 4.6], [36, 7.8], [16.4, 3.4]],
+              "dim": true
+            }
+          ]
+        },
+        {
+          "id": "terrace",
+          "name": "Terrace",
+          "kind": "terrace",
+          "shape": [[10.6, 22.4], [30.2, 22.4], [30.2, 28], [10.6, 28]],
+          "windows": [],
+          "doors": [],
+          "furniture": [
+            {"kind": "table", "at": [12.05, 25.1], "size": [2.3, 1], "look": "outdoor_dining"},
+            {"kind": "chair", "at": [12.21, 24.52], "size": [0.54, 0.56], "look": "outdoor"},
+            {"kind": "chair", "at": [12.21, 26.12], "size": [0.54, 0.56], "turn": 180, "look": "outdoor"},
+            {"kind": "chair", "at": [12.93, 24.52], "size": [0.54, 0.56], "look": "outdoor"},
+            {"kind": "chair", "at": [12.93, 26.12], "size": [0.54, 0.56], "turn": 180, "look": "outdoor"},
+            {"kind": "chair", "at": [13.65, 24.52], "size": [0.54, 0.56], "look": "outdoor"},
+            {"kind": "chair", "at": [13.65, 26.12], "size": [0.54, 0.56], "turn": 180, "look": "outdoor"},
+            {"kind": "lounge", "at": [22.0, 23.525], "size": [2.2, 0.85]},
+            {"kind": "table", "at": [22.6, 24.9], "size": [1, 0.6], "look": "outdoor"},
+            {"kind": "firepit", "at": [27.45, 25.15], "size": [1.1, 1.1]},
+            {"kind": "lounge", "at": [26.85, 27.025], "size": [2.3, 0.85], "turn": 180},
+            {"kind": "lounge", "at": [28.6, 25.175], "size": [2.1, 0.85], "turn": 90},
+            {"kind": "plant", "at": [10.675, 22.525], "size": [0.65, 0.65], "look": "bay"},
+            {"kind": "plant", "at": [26.1, 22.6], "size": [0.6, 0.6], "look": "bay"},
+            {"kind": "plant", "at": [10.75, 27.15], "size": [0.7, 0.7], "look": "olive"},
+            {"kind": "plant", "at": [16.6, 27.2], "size": [0.6, 0.6], "look": "olive"},
+            {"kind": "plant", "at": [20.8, 27.2], "size": [0.6, 0.6], "look": "olive"}
+          ],
+          "lights": [
+            {
+              "id": "string_lights",
+              "name": "String lights",
+              "entity": "light.demo_string_lights",
+              "fitting": "string",
+              "at": [13.2, 25.6],
+              "dim": true,
+              "color": true,
+              "ends": [[10.9, 22.4], [13.2, 22.4], [15.6, 22.4], [13.2, 27.75]]
+            },
+            {
+              "id": "terrace_spots",
+              "name": "Terrace spots",
+              "entity": "light.demo_terrace_spots",
+              "fitting": "soffit",
+              "at": [19, 24.6],
+              "dim": true,
+              "also": [[21.6, 24.6], [24.2, 24.6]]
+            },
+            {
+              "id": "back_walls",
+              "name": "Back wall lights",
+              "entity": "light.demo_back_walls",
+              "fitting": "updown",
+              "at": [11.4, 22.55],
+              "dim": true,
+              "also": [[16.8, 22.55], [25.2, 22.55]]
+            }
+          ],
+          "temperature": "sensor.demo_terrace_temperature",
+          "presence": "binary_sensor.demo_terrace_presence",
+          "poles": [[13.2, 27.75]]
+        },
+        {
+          "id": "pool",
+          "name": "Pool",
+          "kind": "terrace",
+          "shape": [[17.6, 28], [20.4, 28], [20.4, 29.6], [26.8, 29.6], [26.8, 37.4], [11.4, 37.4], [11.4, 29.6], [17.6, 29.6]],
+          "windows": [],
+          "doors": [],
+          "furniture": [
+            {"kind": "steps", "at": [17.6, 28.0], "size": [2.8, 0.8], "rails": ["left", "right"]},
+            {"kind": "pool", "at": [13.9, 32.3], "size": [10.4, 4]},
+            {"kind": "sunbed", "at": [12.025, 29.95], "size": [0.75, 2]},
+            {"kind": "sunbed", "at": [13.325, 29.95], "size": [0.75, 2]},
+            {"kind": "sunbed", "at": [22.525, 29.95], "size": [0.75, 2]},
+            {"kind": "sunbed", "at": [23.825, 29.95], "size": [0.75, 2]},
+            {"kind": "sunbed", "at": [25.125, 29.95], "size": [0.75, 2]},
+            {"kind": "plant", "at": [11.65, 36.45], "size": [0.7, 0.7], "look": "olive"},
+            {"kind": "plant", "at": [25.85, 36.45], "size": [0.7, 0.7], "look": "olive"},
+            {"kind": "table", "at": [12.85, 30.1], "size": [0.4, 0.4], "look": "side_outdoor"},
+            {"kind": "table", "at": [23.35, 30.1], "size": [0.4, 0.4], "look": "side_outdoor"}
+          ],
+          "lights": [
+            {
+              "id": "pool_lights",
+              "name": "Pool lights",
+              "entity": "light.demo_pool_lights",
+              "fitting": "underwater",
+              "at": [19.1, 34.3],
+              "also": [[15.8, 34.3], [22.4, 34.3]],
+              "dim": true,
+              "color": true
+            },
+            {
+              "id": "step_lights",
+              "name": "Step lights",
+              "entity": "light.demo_step_lights",
+              "fitting": "steps",
+              "at": [19, 28.4],
+              "also": [[18, 28.4], [20, 28.4]],
+              "dim": true
+            },
+            {
+              "id": "walkway_lamps",
+              "name": "Walkway lamps",
+              "entity": "light.demo_walkway_lamps",
+              "fitting": "bollard",
+              "at": [17.75, 29.4],
+              "also": [[20.25, 29.4], [11.7, 33], [26.5, 33]],
+              "dim": true
+            }
+          ],
+          "presence": "binary_sensor.demo_pool_presence"
+        },
+        {
+          "id": "back_lawn",
+          "name": "Back lawn",
+          "kind": "lawn",
+          "shape": [
+            [0, 24],
+            [10.6, 24],
+            [10.6, 28],
+            [17.6, 28],
+            [17.6, 29.6],
+            [11.4, 29.6],
+            [11.4, 37.4],
+            [26.8, 37.4],
+            [26.8, 29.6],
+            [20.4, 29.6],
+            [20.4, 28],
+            [30.2, 28],
+            [30.2, 17.4],
+            [26, 17.4],
+            [26, 11],
+            [40, 11],
+            [40, 40],
+            [0, 40]
+          ],
+          "windows": [],
+          "doors": [],
+          "furniture": [
+            {"kind": "path", "at": [32.4, 11], "size": [1.2, 12.6]},
+            {"kind": "path", "at": [30.2, 22.4], "size": [2.2, 1.2]},
+            {"kind": "tree", "at": [2.0, 28.4], "size": [5.2, 5.2]},
+            {"kind": "tree", "at": [3.4, 34.8], "size": [4, 4], "look": "birch"},
+            {"kind": "tree", "at": [5.9, 35.9], "size": [3.4, 3.4], "look": "birch"},
+            {"kind": "tree", "at": [34.5, 13.4], "size": [4.4, 4.4]},
+            {"kind": "tree", "at": [34, 22.4], "size": [4.8, 4.8]},
+            {"kind": "tree", "at": [31.6, 32.1], "size": [5, 5]},
+            {"kind": "hedge", "at": [0.2, 39.15], "size": [39.6, 0.7]},
+            {"kind": "hedge", "at": [39.15, 11.7], "size": [0.7, 27.4]},
+            {"kind": "hedge", "at": [0.15, 24.5], "size": [0.7, 14.6]},
+            {"kind": "planting", "at": [10.8, 28.05], "size": [6.4, 0.9]},
+            {"kind": "planting", "at": [20.8, 28.05], "size": [6.4, 0.9]},
+            {"kind": "planting", "at": [13.1, 37.6], "size": [12, 1]},
+            {"kind": "planting", "at": [27.6, 30.0], "size": [1, 7]},
+            {"kind": "heatpump", "at": [10.425, 33.35], "size": [1.05, 0.5], "turn": 270}
+          ],
+          "lights": [
+            {
+              "id": "garden_lights",
+              "name": "Garden lights",
+              "entity": "light.demo_garden_lights",
+              "fitting": "spike",
+              "at": [4.6, 32.8],
+              "dim": true,
+              "color": true,
+              "also": [[33.6, 26.2], [31.2, 34.6], [34.4, 18.4], [6.6, 36.2]]
+            }
+          ]
+        },
+        {
+          "id": "kitchen_garden",
+          "name": "Kitchen garden",
+          "kind": "beds",
+          "shape": [[0, 0], [4, 0], [4, 18.6], [10.6, 18.6], [10.6, 24], [0, 24]],
+          "windows": [],
+          "doors": [],
+          "furniture": [
+            {"kind": "greenhouse", "at": [7.0, 19.5], "size": [3, 4.0]},
+            {"kind": "planter", "at": [1.7, 1.7], "size": [1.2, 3.4]},
+            {"kind": "planter", "at": [1.7, 5.9], "size": [1.2, 3.4]},
+            {"kind": "planter", "at": [1.7, 10.1], "size": [1.2, 3.4]},
+            {"kind": "planter", "at": [1.7, 14.3], "size": [1.2, 3.4]},
+            {"kind": "planter", "at": [4.3, 20], "size": [1.2, 3.6]},
+            {"kind": "hedge", "at": [0.15, 0.4], "size": [0.7, 23.6]},
+            {"kind": "hedge", "at": [0.9, 0.1], "size": [3.1, 0.7]}
+          ],
+          "lights": [{"id": "greenhouse_lamp", "name": "Greenhouse lamp", "entity": "light.demo_greenhouse_lamp", "fitting": "panel", "at": [8.3, 21.2]}],
+          "temperature": "sensor.demo_greenhouse_temperature",
+          "humidity": "sensor.demo_greenhouse_humidity"
+        }
+      ]
+    }
+  ],
+  "weather": {"entity": "weather.demo_home"},
+  "garage_door": {"id": "garage_door", "name": "Garage door", "room": "garage", "entity": "cover.demo_garage_door"},
+  "sun_roof": {
+    "id": "sun_roof",
+    "name": "Sun roof",
+    "room": "balcony",
+    "entity": "cover.demo_sun_roof",
+    "auto": "switch.demo_sun_roof_auto"
+  },
+  "car": {
+    "id": "car",
+    "name": "Electric car",
+    "room": "garage",
+    "plugged": "binary_sensor.demo_car_plugged",
+    "battery": "sensor.demo_car_battery",
+    "power": "sensor.demo_car_power",
+    "mode": "select.demo_car_mode",
+    "limit": "number.demo_car_limit",
+    "watts": 7400,
+    "size_kwh": 64,
+    "ready": "time.demo_car_ready"
+  },
+  "watering": [
+    {
+      "id": "water_front",
+      "name": "Front lawn",
+      "room": "front_lawn",
+      "valve": "switch.demo_water_front",
+      "moisture": "sensor.demo_front_lawn_moisture",
+      "minutes": 20
+    },
+    {
+      "id": "water_back",
+      "name": "Back lawn",
+      "room": "back_lawn",
+      "valve": "switch.demo_water_back",
+      "moisture": "sensor.demo_back_lawn_moisture",
+      "minutes": 25
+    },
+    {
+      "id": "water_beds",
+      "name": "Kitchen garden",
+      "room": "kitchen_garden",
+      "valve": "switch.demo_water_beds",
+      "moisture": "sensor.demo_beds_moisture",
+      "minutes": 10
+    }
+  ],
+  "board": {"tasks": "todo.demo_tasks", "shopping": "todo.demo_shopping", "dates": "calendar.demo_family"},
+  "locks": [
+    {"id": "front_lock", "name": "Front door", "entity": "lock.demo_front", "room": "front_hall"},
+    {"id": "garden_lock", "name": "Garden door", "entity": "lock.demo_garden", "room": "conservatory"}
+  ],
+  "alarm": {"entity": "alarm_control_panel.demo_alarm"},
+  "energy": {
+    "power": "sensor.demo_power",
+    "solar": {
+      "power": "sensor.demo_solar_power",
+      "peak": 8200,
+      "strings": [{"name": "Front of the roof", "panels": 10, "peak": 4100}, {"name": "Back of the roof", "panels": 10, "peak": 4100}]
+    },
+    "grid": "sensor.demo_grid_power",
+    "sell": 0.12,
+    "price": 0.27,
+    "currency": "£",
+    "machines": [
+      {"id": "projector", "name": "Projector", "power": "sensor.demo_projector_power", "room": "cinema", "demo_watts": 320, "with": "tv_family"},
+      {"id": "washer", "name": "Washing machine", "power": "sensor.demo_washer_power", "room": "laundry", "demo_watts": 900, "appliance": true},
+      {"id": "oven", "name": "Oven", "power": "sensor.demo_oven_power", "room": "kitchen", "demo_watts": 1800},
+      {"id": "dishwasher", "name": "Dishwasher", "power": "sensor.demo_dishwasher_power", "room": "kitchen", "demo_watts": 1300, "appliance": true},
+      {"id": "dryer", "name": "Clothes dryer", "room": "laundry", "power": "sensor.demo_dryer_power", "demo_watts": 700, "appliance": true},
+      {"id": "m_pool_heat", "name": "Pool heating", "room": "pool", "power": "sensor.demo_pool_heat_power", "by": "pool_heat"},
+      {"id": "m_pool_pump", "name": "Pool filter pump", "room": "pool", "power": "sensor.demo_pool_pump_power", "by": "pool_pump"},
+      {"id": "m_ventilation", "name": "Ventilation", "room": "plant_room", "power": "sensor.demo_ventilation_power", "by": "ventilation"},
+      {"id": "m_mower", "name": "Mower charging", "room": "back_lawn", "power": "sensor.demo_mower_power", "by": "mower"},
+      {"id": "m_vacuum", "name": "Vacuum charging", "room": "utility", "power": "sensor.demo_vacuum_power", "by": "vacuum"}
+    ]
+  },
+  "demo_board": {
+    "tasks": [
+      ["Book the chimney sweep", "Robin", 2],
+      ["Mend the gate latch", null, null],
+      ["Return library books", "Theo", 1]
+    ],
+    "shopping": ["Milk", "Tomatoes", "Coffee", "Light bulbs"],
+    "dates": [["Dinner with the neighbours", 0, "18:30"], ["School concert, Nora", 2, "18:00"], ["Bins out", 3, null]]
+  },
+  "demo_people": [
+    {"name": "Robin", "owner": true, "note": "Parent and owner, sees everything"},
+    {
+      "name": "Kim",
+      "note": "Parent, the whole property",
+      "rooms": [
+        "kitchen",
+        "utility",
+        "plant_room",
+        "cloakroom",
+        "front_hall",
+        "study",
+        "cinema",
+        "living_room",
+        "conservatory",
+        "garage",
+        "room_ivy",
+        "bath_ivy",
+        "landing",
+        "room_theo",
+        "laundry",
+        "bath_theo",
+        "bath_nora",
+        "room_nora",
+        "main_bedroom",
+        "dressing",
+        "bathroom",
+        "balcony",
+        "drive",
+        "front_lawn",
+        "terrace",
+        "pool",
+        "back_lawn",
+        "kitchen_garden"
+      ],
+      "rights": ["heating", "energy", "activity", "locks", "alarm", "board", "garden", "car", "cameras", "bell", "media", "machines"]
+    },
+    {
+      "name": "Nora",
+      "note": "15 years, her own room and bathroom",
+      "rooms": ["room_nora", "bath_nora"],
+      "rights": ["heating", "media"]
+    },
+    {
+      "name": "Theo",
+      "note": "10 years, his own room and bathroom",
+      "rooms": ["room_theo", "bath_theo"],
+      "rights": ["heating", "media"]
+    },
+    {
+      "name": "Ivy",
+      "note": "5 years, lamps and stories in her own room",
+      "rooms": ["room_ivy", "bath_ivy"],
+      "rights": ["media"]
+    },
+    {
+      "name": "Alex",
+      "note": "Guest, some rooms and no locks",
+      "rooms": ["kitchen", "living_room", "cloakroom"],
+      "rights": ["heating", "activity", "media"]
+    }
+  ],
+  "demo_events": [
+    [38, "cinema", "Family room window closed"],
+    [95, "front_hall", "Front door closed"],
+    [96, "front_hall", "Front door opened"],
+    [180, "conservatory", "Garden door closed"],
+    [204, "conservatory", "Garden door opened"],
+    [410, "kitchen", "Worktop lights turned off"],
+    [455, "room_nora", "Bedside lamp turned off"]
+  ],
+  "rain": [
+    {
+      "over": ["room_ivy", "bath_ivy", "room_theo", "bath_theo", "bath_nora", "laundry"],
+      "pipes": [[9.6, 0], [6.9, 11.4], [12.9, 11.4]],
+      "to": "drain"
+    },
+    {
+      "over": ["landing", "room_nora", "main_bedroom", "dressing", "bathroom"],
+      "pipes": [[16.6, 0], [22, 3.2]],
+      "to": "drain"
+    },
+    {"over": ["study"], "pipes": [[21.6, 0]], "to": "drain"},
+    {"over": ["conservatory"], "pipes": [[26.05, 6.4]], "to": "drain"},
+    {"over": ["balcony"], "pipes": [[21.85, 15.25], [13.25, 15.25]], "to": "drain"},
+    {"over": ["garage"], "pipes": [[0, 6.6]], "to": "barrel"}
+  ],
+  "cameras": [
+    {
+      "id": "cam_front",
+      "name": "Front door",
+      "room": "drive",
+      "camera": "camera.demo_front",
+      "private": "switch.demo_front_private",
+      "at": [17.85, 10.98],
+      "height": 2.3,
+      "turn": 254,
+      "tilt": -20,
+      "fov": 100,
+      "sees": ["bell_door"]
+    },
+    {
+      "id": "cam_drive",
+      "name": "Drive and gate",
+      "room": "drive",
+      "camera": "camera.demo_drive",
+      "private": "switch.demo_drive_private",
+      "at": [7.3, 11.26],
+      "height": 2.6,
+      "turn": 0,
+      "tilt": -12,
+      "fov": 82,
+      "sees": ["bell_gate", "bell_door"]
+    },
+    {
+      "id": "cam_garage",
+      "name": "Garage",
+      "room": "garage",
+      "camera": "camera.demo_garage",
+      "private": "switch.demo_garage_private",
+      "at": [0.2, 7.4],
+      "height": 2.4,
+      "turn": 38,
+      "tilt": -26,
+      "fov": 92
+    },
+    {
+      "id": "cam_back",
+      "name": "Terrace",
+      "room": "terrace",
+      "camera": "camera.demo_back",
+      "private": "switch.demo_back_private",
+      "at": [11.6, 22.74],
+      "height": 3.3,
+      "turn": 122,
+      "tilt": -22,
+      "fov": 86
+    },
+    {
+      "id": "cam_pool",
+      "name": "Pool",
+      "room": "pool",
+      "camera": "camera.demo_pool",
+      "private": "switch.demo_pool_private",
+      "at": [25.55, 26.26],
+      "height": 2.42,
+      "turn": 205,
+      "tilt": -16,
+      "fov": 84
+    },
+    {
+      "id": "cam_hall",
+      "name": "Hall",
+      "room": "front_hall",
+      "camera": "camera.demo_hall",
+      "private": "switch.demo_hall_private",
+      "at": [13.2, 6.3],
+      "height": 2.4,
+      "turn": 352,
+      "tilt": -14,
+      "fov": 84,
+      "only_away": true
+    }
+  ],
+  "doorbells": [
+    {
+      "id": "bell_door",
+      "name": "Front door bell",
+      "room": "drive",
+      "bell": "binary_sensor.demo_bell_door",
+      "camera": "camera.demo_bell_door",
+      "at": [15.97, 11.94],
+      "height": 1.3,
+      "turn": 18,
+      "tilt": 4,
+      "fov": 96,
+      "opens": "front_lock",
+      "lamp": "porch_lights",
+      "way": [[15, -1.6], [9.95, -1.1], [9.95, 1.4], [10.3, 6.8], [13.5, 8.6], [15.7, 10.2], [15.98, 10.95]]
+    },
+    {
+      "id": "bell_gate",
+      "name": "Gate bell",
+      "room": "drive",
+      "bell": "binary_sensor.demo_bell_gate",
+      "camera": "camera.demo_bell_gate",
+      "at": [9.25, 0.04],
+      "height": 1.3,
+      "turn": 0,
+      "tilt": 4,
+      "fov": 96,
+      "opens": "gate",
+      "lamp": "gate_lamp",
+      "way": [[15.5, -1.8], [11, -1.5], [9.27, -0.95]]
+    }
+  ],
+  "gate": {
+    "id": "drive_gate",
+    "name": "Drive gate",
+    "room": "drive",
+    "gate": "cover.demo_drive_gate",
+    "safety": "binary_sensor.demo_gate_beam",
+    "leaves": [[4.45, 0.25], [9.05, 0.25]],
+    "bell": "bell_gate",
+    "door_bell": "bell_door",
+    "way_in": [[7.4, -0.7], [7.2, 3.2], [11.2, 7.6], [15.7, 10.2]]
+  },
+  "media": [
+    {
+      "id": "tv_living",
+      "name": "Living room TV",
+      "room": "living_room",
+      "kind": "tv",
+      "media": "media_player.demo_tv_living",
+      "at": [[17.4, 6.55, 1.45, 0]]
+    },
+    {
+      "id": "music_living",
+      "name": "Living room speakers",
+      "room": "living_room",
+      "kind": "speaker",
+      "media": "media_player.demo_music_living",
+      "at": [[15.95, 6.72, 0, 0], [18.85, 6.72, 0, 0]]
+    },
+    {
+      "id": "tv_family",
+      "name": "Family room projector",
+      "room": "cinema",
+      "kind": "projector",
+      "media": "media_player.demo_tv_family",
+      "at": [[17.3, 4.6, 1.3, 270]]
+    },
+    {
+      "id": "music_kitchen",
+      "name": "Kitchen speaker",
+      "room": "kitchen",
+      "kind": "shelf",
+      "media": "media_player.demo_music_kitchen",
+      "at": [[6.86, 10.35, 0.9, 270]]
+    },
+    {
+      "id": "music_garden_room",
+      "name": "Garden room speaker",
+      "room": "conservatory",
+      "kind": "shelf",
+      "media": "media_player.demo_music_garden_room",
+      "at": [[22.13, 10.8, 1.7, 270]]
+    },
+    {
+      "id": "music_study",
+      "name": "Office speaker",
+      "room": "study",
+      "kind": "shelf",
+      "media": "media_player.demo_music_study",
+      "at": [[18.9, 2.6, 1.584, 180]]
+    },
+    {
+      "id": "music_bath",
+      "name": "Bathroom ceiling speakers",
+      "room": "bathroom",
+      "kind": "ceiling",
+      "media": "media_player.demo_music_bath",
+      "at": [[20.2, 4.6, 2.6, 0], [21.5, 4.6, 2.6, 0]]
+    },
+    {
+      "id": "music_bedroom",
+      "name": "Bedroom speaker",
+      "room": "main_bedroom",
+      "kind": "shelf",
+      "media": "media_player.demo_music_bedroom",
+      "at": [[21.67, 7.0, 1.335, 90]]
+    },
+    {
+      "id": "music_nora",
+      "name": "Nora's speaker",
+      "room": "room_nora",
+      "kind": "shelf",
+      "media": "media_player.demo_music_nora",
+      "at": [[13.42, 8.55, 0.74, 270]]
+    },
+    {
+      "id": "music_theo",
+      "name": "Theo's speaker",
+      "room": "room_theo",
+      "kind": "shelf",
+      "media": "media_player.demo_music_theo",
+      "at": [[9.55, 8.3, 1.2, 90]]
+    },
+    {
+      "id": "music_ivy",
+      "name": "Ivy's story speaker",
+      "room": "room_ivy",
+      "kind": "shelf",
+      "media": "media_player.demo_music_ivy",
+      "at": [[7.5, 4.6, 0.72, 180]]
+    },
+    {
+      "id": "music_terrace",
+      "name": "Terrace speakers",
+      "room": "terrace",
+      "kind": "garden",
+      "media": "media_player.demo_music_terrace",
+      "at": [[17.8, 22.75, 2.2, 0], [25.8, 22.75, 2.2, 0]]
+    },
+    {
+      "id": "music_pool",
+      "name": "Pool speakers",
+      "room": "pool",
+      "kind": "garden",
+      "media": "media_player.demo_music_pool",
+      "at": [[13.3, 37.15, 0, 180], [24.9, 37.15, 0, 180]]
+    }
+  ],
+  "demo_music": {"music_kitchen": "playlist:morning"},
+  "moods": [
+    {
+      "id": "cinema",
+      "name": "Cinema evening",
+      "note": "Family room: low light, and a film on the wall",
+      "room": "cinema",
+      "show": "cinema",
+      "player": "tv_family",
+      "source": "Larkfield Films"
+    },
+    {
+      "id": "garden",
+      "name": "Garden party",
+      "note": "Terrace: coloured lamps, and Garden evening from the speakers",
+      "room": "terrace",
+      "show": "party",
+      "player": "music_terrace",
+      "play": "playlist:party"
+    }
+  ],
+  "pool": {
+    "id": "pool_water",
+    "name": "Pool",
+    "room": "pool",
+    "water": "sensor.demo_pool_water",
+    "heater": "climate.demo_pool",
+    "pump": "switch.demo_pool_pump",
+    "cover": "cover.demo_pool_cover",
+    "heat_watts": 2200,
+    "pump_watts": 350,
+    "m3": 56
+  },
+  "mower": {
+    "id": "mower",
+    "name": "Lawn mower",
+    "room": "back_lawn",
+    "mower": "lawn_mower.demo_mower",
+    "battery": "sensor.demo_mower_battery",
+    "dock": [26.62, 13.65, 90]
+  },
+  "vacuum": {
+    "id": "vacuum",
+    "name": "Vacuum cleaner",
+    "room": "utility",
+    "vacuum": "vacuum.demo_vacuum",
+    "battery": "sensor.demo_vacuum_battery",
+    "bin": "sensor.demo_vacuum_bin",
+    "dock": [9.4, 4.2, 270]
+  },
+  "ventilation": {
+    "id": "ventilation",
+    "name": "Ventilation",
+    "room": "plant_room",
+    "fan": "fan.demo_ventilation",
+    "filter": "sensor.demo_ventilation_filter",
+    "watts": 140
+  },
+  "air": [
+    {"room": "living_room", "co2": "sensor.demo_living_room_co2"},
+    {"room": "kitchen", "co2": "sensor.demo_kitchen_co2"},
+    {"room": "main_bedroom", "co2": "sensor.demo_main_bedroom_co2"},
+    {"room": "room_nora", "co2": "sensor.demo_room_nora_co2"},
+    {"room": "room_theo", "co2": "sensor.demo_room_theo_co2"},
+    {"room": "room_ivy", "co2": "sensor.demo_room_ivy_co2"}
+  ],
+  "blinds": [
+    {"id": "blind_kitchen", "name": "Kitchen blind", "room": "kitchen", "blind": "cover.demo_blind_kitchen"},
+    {"id": "blind_study", "name": "Office blinds", "room": "study", "blind": "cover.demo_blind_study"},
+    {"id": "blind_cinema", "name": "Family room blind", "room": "cinema", "blind": "cover.demo_blind_cinema"},
+    {
+      "id": "blind_main_bedroom",
+      "name": "Bedroom blinds",
+      "room": "main_bedroom",
+      "blind": "cover.demo_blind_main_bedroom"
+    },
+    {"id": "blind_room_nora", "name": "Nora's blind", "room": "room_nora", "blind": "cover.demo_blind_room_nora"},
+    {"id": "blind_room_theo", "name": "Theo's blind", "room": "room_theo", "blind": "cover.demo_blind_room_theo"},
+    {"id": "blind_room_ivy", "name": "Ivy's blind", "room": "room_ivy", "blind": "cover.demo_blind_room_ivy"}
+  ],
+  "safety": [
+    {
+      "id": "leak_kitchen",
+      "name": "Water sensor, kitchen",
+      "room": "kitchen",
+      "kind": "water",
+      "sensor": "binary_sensor.demo_leak_kitchen"
+    },
+    {
+      "id": "leak_laundry",
+      "name": "Water sensor, laundry",
+      "room": "laundry",
+      "kind": "water",
+      "sensor": "binary_sensor.demo_leak_laundry"
+    },
+    {
+      "id": "leak_plant_room",
+      "name": "Water sensor, plant room",
+      "room": "plant_room",
+      "kind": "water",
+      "sensor": "binary_sensor.demo_leak_plant_room"
+    },
+    {
+      "id": "leak_bathroom",
+      "name": "Water sensor, main bathroom",
+      "room": "bathroom",
+      "kind": "water",
+      "sensor": "binary_sensor.demo_leak_bathroom"
+    },
+    {
+      "id": "leak_bath_ivy",
+      "name": "Water sensor, Ivy's bathroom",
+      "room": "bath_ivy",
+      "kind": "water",
+      "sensor": "binary_sensor.demo_leak_bath_ivy"
+    },
+    {
+      "id": "leak_bath_theo",
+      "name": "Water sensor, Theo's bathroom",
+      "room": "bath_theo",
+      "kind": "water",
+      "sensor": "binary_sensor.demo_leak_bath_theo"
+    },
+    {
+      "id": "leak_bath_nora",
+      "name": "Water sensor, Nora's bathroom",
+      "room": "bath_nora",
+      "kind": "water",
+      "sensor": "binary_sensor.demo_leak_bath_nora"
+    },
+    {
+      "id": "leak_cloakroom",
+      "name": "Water sensor, guest toilet",
+      "room": "cloakroom",
+      "kind": "water",
+      "sensor": "binary_sensor.demo_leak_cloakroom"
+    },
+    {
+      "id": "smoke_front_hall",
+      "name": "Smoke alarm, hall",
+      "room": "front_hall",
+      "kind": "smoke",
+      "sensor": "binary_sensor.demo_smoke_front_hall"
+    },
+    {
+      "id": "smoke_landing",
+      "name": "Smoke alarm, landing",
+      "room": "landing",
+      "kind": "smoke",
+      "sensor": "binary_sensor.demo_smoke_landing"
+    },
+    {
+      "id": "smoke_garage",
+      "name": "Smoke alarm, garage",
+      "room": "garage",
+      "kind": "smoke",
+      "sensor": "binary_sensor.demo_smoke_garage"
+    },
+    {
+      "id": "smoke_main_bedroom",
+      "name": "Smoke alarm, main bedroom",
+      "room": "main_bedroom",
+      "kind": "smoke",
+      "sensor": "binary_sensor.demo_smoke_main_bedroom"
+    },
+    {
+      "id": "smoke_room_nora",
+      "name": "Smoke alarm, Nora's room",
+      "room": "room_nora",
+      "kind": "smoke",
+      "sensor": "binary_sensor.demo_smoke_room_nora"
+    },
+    {
+      "id": "smoke_room_theo",
+      "name": "Smoke alarm, Theo's room",
+      "room": "room_theo",
+      "kind": "smoke",
+      "sensor": "binary_sensor.demo_smoke_room_theo"
+    },
+    {
+      "id": "smoke_room_ivy",
+      "name": "Smoke alarm, Ivy's room",
+      "room": "room_ivy",
+      "kind": "smoke",
+      "sensor": "binary_sensor.demo_smoke_room_ivy"
+    }
+  ],
+  "demo_movement": [
+    [610, "cam_pool", "A fox"],
+    [233, "cam_back", "A cat"],
+    [142, "cam_front", "A person"],
+    [95, "cam_drive", "A person"],
+    [41, "cam_garage", "A person"],
+    [17, "cam_back", "A blackbird"]
+  ],
+  "demo_rings": [[1130, "bell_door", "friend"], [142, "bell_door", "neighbour"], [95, "bell_gate", "parcel"]]
+}

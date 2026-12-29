@@ -1,0 +1,163 @@
+"""Who may come in, and what each person may see. Passwords and keys are never kept, only a one-way check of them (scrypt)."""
+import hashlib
+import hmac
+import json
+import os
+import re
+import secrets
+import threading
+import time
+from pathlib import Path
+
+from .home import RIGHTS
+
+STAY = 30 * 86400
+
+
+class No(Exception):
+    def __init__(self, code, text):
+        super().__init__(text)
+        self.code, self.text = code, text
+
+
+def scramble(secret, salt):
+    return hashlib.scrypt(secret.encode(), salt=bytes.fromhex(salt), n=2**14, r=8, p=1, dklen=32).hex()
+
+
+class People:
+    def __init__(self, path, home, clock=time.time):
+        self.path, self.home, self.clock, self.mu = Path(path), home, clock, threading.RLock()
+        self.sessions, self.wrong = {}, {}
+        self.all = json.loads(self.path.read_text()) if self.path.exists() else {}
+
+    def save(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        new = self.path.with_suffix(".new")
+        with os.fdopen(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+            json.dump(self.all, f, indent=1)
+        os.replace(new, self.path)
+
+    # ---- coming in
+    def slow_down(self, name):
+        until = self.wrong.get(name, (0, 0))[1]
+        if self.clock() < until:
+            raise No(429, f"Too many tries. Wait {int(until - self.clock()) + 1} seconds")
+
+    def missed(self, name):
+        if len(self.wrong) > 1000:
+            self.wrong.clear()
+        n = self.wrong.get(name, (0, 0))[0] + 1
+        self.wrong[name] = (n, self.clock() + min(60, 2 ** (n - 4)) if n >= 5 else 0)
+
+    def sign_in(self, user=None, password=None, key=None):
+        with self.mu:
+            if key is not None:
+                who, _, secret = str(key).strip().partition("-")
+                name, kind = "key " + who[:20], "key"
+            else:
+                user, secret = str(user or "").strip().lower(), str(password or "")
+                name, kind = "user " + user[:40], "password"
+                who = next((i for i, p in self.all.items() if p.get("user") == user), None)
+            p = self.all.get(who)
+            self.slow_down(name)
+            ok = p and p.get(kind)
+            # The same work is done for a name that does not exist, so that the time tells nothing.
+            check = scramble(secret[:200], p[kind]["salt"] if ok else "00" * 16)
+            if not ok or not hmac.compare_digest(check, p[kind]["hash"]):
+                self.missed(name)
+                raise No(401, "That did not match")
+            self.wrong.pop(name, None)
+            return self.open(who)
+
+    def open(self, who):
+        token = secrets.token_urlsafe(32)
+        self.sessions[hashlib.sha256(token.encode()).hexdigest()] = (who, self.clock() + STAY)
+        return token
+
+    def who(self, token):
+        k = hashlib.sha256((token or "").encode()).hexdigest()
+        who, until = self.sessions.get(k, (None, 0))
+        if who not in self.all or self.clock() > until:
+            self.sessions.pop(k, None)
+            return None
+        return who
+
+    def sign_out(self, token):
+        self.sessions.pop(hashlib.sha256((token or "").encode()).hexdigest(), None)
+
+    def sign_out_all(self, who):
+        self.sessions = {k: v for k, v in self.sessions.items() if v[0] != who}
+
+    # ---- what the owner does
+    @staticmethod
+    def secret(value):
+        salt = secrets.token_hex(16)
+        return {"salt": salt, "hash": scramble(value, salt)}
+
+    def person(self, who):
+        if who not in self.all:
+            raise No(404, "That person is not here")
+        return self.all[who]
+
+    def add(self, name, owner=False):
+        name = str(name).strip()
+        if not 1 <= len(name) <= 40:
+            raise No(400, "Write a name, up to 40 letters")
+        with self.mu:
+            who = secrets.token_hex(4)
+            self.all[who] = {"name": name, "owner": bool(owner), "rooms": [], "rights": []}
+            self.save()
+            return who
+
+    def password(self, who, user, password):
+        user = str(user).strip().lower()
+        if not re.fullmatch(r"[\w.-]{3,30}", user):
+            raise No(400, "The username needs 3 to 30 letters or numbers")
+        if not 10 <= len(str(password)) <= 200:
+            raise No(400, "The password needs at least 10 characters")
+        with self.mu:
+            p = self.person(who)
+            if any(q.get("user") == user for i, q in self.all.items() if i != who):
+                raise No(400, "Somebody else has that username")
+            p["user"], p["password"] = user, self.secret(str(password))
+            self.sign_out_all(who)
+            self.save()
+
+    def new_key(self, who):
+        """Shown this one time. Every phone is signed out, and a username and password are removed: for a lost phone."""
+        with self.mu:
+            p = self.person(who)
+            if p["owner"]:
+                raise No(400, "The owner signs in with a password")
+            secret = "-".join(secrets.token_hex(2) for _ in range(6))
+            p["key"] = self.secret(secret)
+            p.pop("user", None), p.pop("password", None)
+            self.sign_out_all(who)
+            self.save()
+            return f"{who}-{secret}"
+
+    def access(self, who, rooms, rights):
+        if not isinstance(rooms, list) or not isinstance(rights, list) or not all(r in self.home.rooms for r in rooms) or not all(r in RIGHTS for r in rights):
+            raise No(400, "That is not a room or a right in this home")
+        with self.mu:
+            p = self.person(who)
+            if p["owner"]:
+                raise No(400, "The owner has everything")
+            p["rooms"], p["rights"] = [r for r in self.home.rooms if r in rooms], [r for r in RIGHTS if r in rights]
+            self.save()
+
+    def remove(self, who):
+        with self.mu:
+            if self.person(who)["owner"]:
+                raise No(400, "The owner cannot be removed")
+            del self.all[who]
+            self.sign_out_all(who)
+            self.save()
+
+    def rooms(self, who):
+        p = self.person(who)
+        return list(self.home.rooms) if p["owner"] else [r for r in p["rooms"] if r in self.home.rooms]
+
+    def may(self, who, right):
+        p = self.person(who)
+        return p["owner"] or right in p["rights"]
