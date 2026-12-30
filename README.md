@@ -19,6 +19,10 @@ The button **Photo** in the Live view makes the slow kind of whatever you are lo
 
 ## Try it
 
+**In your browser:** [open the live demo](https://solosaftis.github.io/our-home/demo/). There is nothing to install. It downloads about 12 MB and runs inside your own browser, so what you press is sent nowhere. [How that works](tools/online/README.md).
+
+**On your own computer:**
+
 You need Python 3.11 or newer. There is nothing else to install. It has been tried on Linux only. The 3D view needs a browser with WebGL 2, which all new ones have. Without it the rest of the page works as before. The slow pictures need a rather strong graphics card. Phones and small laptops get the quick picture only.
 
 ```sh
@@ -68,7 +72,7 @@ The folder `my` is left out of git, so your own home is not shared by accident.
 - It does not connect to Home Assistant or any other system yet. That is the next step. [AGENTS.md](AGENTS.md) is a draft for it.
 - The cameras show the invented house, the music is made by the page from a few notes, and the callers at the door do not exist. There are no notifications and no heating schedules.
 - The weather, the sun and the prices are made up too. Nothing is fetched from the internet while it runs.
-- It is not meant to be put on the internet. It has not been checked by an independent security expert.
+- The program you download is not meant to be put on the internet. It has not been checked by an independent security expert.
 
 ## Remove it
 
