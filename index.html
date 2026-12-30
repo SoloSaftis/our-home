@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Home: one calm page for a whole home</title>
+<meta name="description" content="A demo of one calm page for a whole home: the house in 3D, lights, heating, security, music, energy and who may see what. The house is invented. Free and open source.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#"><img src="icon.svg" alt="" width="28" height="28">Our Home</a>
+  <nav aria-label="On this page">
+    <a href="#what">What it does</a>
+    <a href="#pictures">Pictures</a>
+    <a href="#people">Who sees what</a>
+    <a href="#start">Try it</a>
+    <a href="https://github.com/SoloSaftis/our-home">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="kicker">Demo · an invented house · free and open source</p>
+    <h1>One calm page<br>for a whole home.</h1>
+    <p class="lead">Walk through the house in 3D, furnished and lit as it is right now. Lights, heating, doors, music, solar power, the pool and the robots are all in one place, and each person sees only their own part.</p>
+    <p class="actions">
+      <a class="button main" href="demo/">Open the live demo</a>
+      <a class="button" href="https://github.com/SoloSaftis/our-home/releases/latest">Download</a>
+      <a class="button" href="https://github.com/SoloSaftis/our-home">See the source</a>
+    </p>
+    <figure class="shot">
+      <a class="live" href="demo/" id="live"><span>Walk through it here</span><img src="pool-evening.webp" width="1800" height="1012" alt="Willow House seen from its pool in the evening, with the lamps lit in the rooms."></a>
+      <figcaption>Press the picture and the house starts here, in your own browser. It downloads about 12 MB. The still picture was drawn by the demo itself in a few minutes; while you walk, you see a quicker and simpler one.</figcaption>
+    </figure>
+  </section>
+
+  <section id="what" class="band">
+    <h2>What it does</h2>
+    <div class="grid">
+      <article><h3>The house, live</h3><p>See it from above, floor by floor, or walk through the rooms. Turn on a lamp and the room lights up.</p></article>
+      <article><h3>Lights and heating</h3><p>Every lamp and every room, with colours, light shows, and what is warming up right now.</p></article>
+      <article><h3>Security</h3><p>Locks, doors, windows, cameras and doorbells on one page. Unlocking a door always asks once more.</p></article>
+      <article><h3>TV and music</h3><p>What is playing and where, with the speakers and the TV together.</p></article>
+      <article><h3>Energy</h3><p>What the home uses, what the sun gives, and when the car charges.</p></article>
+      <article><h3>Everyday things</h3><p>The pool, the robot mower and vacuum, the garden, home tasks and a shopping list for the family.</p></article>
+    </div>
+  </section>
+
+  <section id="pictures">
+    <h2>Willow House</h2>
+    <div class="gallery">
+      <figure><img src="front-dusk.webp" width="1200" height="675" loading="lazy" alt="The front of the house at dusk."><figcaption>The front at dusk</figcaption></figure>
+      <figure><img src="terrace-night.webp" width="1200" height="675" loading="lazy" alt="The terrace at night with its lamps lit."><figcaption>The terrace at night</figcaption></figure>
+      <figure><img src="kitchen-morning.webp" width="1200" height="675" loading="lazy" alt="The kitchen in morning light."><figcaption>The kitchen in the morning</figcaption></figure>
+      <figure><img src="living-room.webp" width="1200" height="675" loading="lazy" alt="The living room."><figcaption>The living room</figcaption></figure>
+    </div>
+    <div class="phones">
+      <figure><img src="home-ph.webp" width="390" height="844" loading="lazy" alt="The Home page on a phone."><figcaption>Home on a phone</figcaption></figure>
+      <figure><img src="plan-ph.webp" width="390" height="844" loading="lazy" alt="The floor plan on a phone."><figcaption>The floor plan</figcaption></figure>
+      <figure><img src="door-ph.webp" width="390" height="844" loading="lazy" alt="The first page on a phone, where you choose who to come in as."><figcaption>Choosing who to come in as</figcaption></figure>
+      <figure><img src="people-ph.webp" width="390" height="844" loading="lazy" alt="The page for people and their access on a phone."><figcaption>People</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>On a computer</h2>
+    <figure class="wide"><img src="home-pc.webp" width="1440" height="900" loading="lazy" alt="The Home page on a computer, with the rooms on the left and the house beside them."><figcaption>The Home page on a computer</figcaption></figure>
+  </section>
+
+  <section id="people" class="split">
+    <div>
+      <h2>Each person sees their own part</h2>
+      <p>The owner chooses rooms and rights for each person. What somebody may not see is never sent to their phone. It is not just hidden.</p>
+    </div>
+    <ul class="checks">
+      <li>Come in as the owner, as family, as one of the children, or as a guest with three rooms.</li>
+      <li>A person signs in with a username and password, or with a key that is shown once.</li>
+      <li>Lost a phone? Make a new key, and all of that person's phones are signed out.</li>
+      <li>The live demo runs inside your own browser. What you press there is sent nowhere, and it is forgotten when you close or reload the page.</li>
+    </ul>
+  </section>
+
+  <section id="start" class="band">
+    <h2>Try it</h2>
+    <ol class="steps">
+      <li><b>In your browser:</b> <a href="demo/">open the live demo</a>. There is nothing to install. The 3D view needs WebGL 2, which all new browsers have.</li>
+      <li><b>On your own computer:</b> you need Python 3.11 or newer and nothing else. It has been tried on Linux only.</li>
+      <li><b>Download and unpack it,</b> open a terminal in the folder and start it:<pre><code>./start.sh</code></pre></li>
+      <li><b>Open</b> <code>http://127.0.0.1:47870</code> and choose who to come in as. <a href="https://github.com/SoloSaftis/our-home/blob/main/docs/GUIDE.md">The guide with pictures</a> shows every page.</li>
+      <li><b>Draw your own home,</b> if you like: the whole house is made from <a href="https://github.com/SoloSaftis/our-home/blob/main/docs/HOME-FILE.md">one file</a>.</li>
+    </ol>
+    <p class="muted"><b>This is a demo.</b> The house, the people and all readings are made up. It cannot control a real home: it does not connect to Home Assistant or any other system yet. The download is for your own computer, not for putting on the internet. No independent security expert has checked it.</p>
+  </section>
+
+  <section class="split">
+    <div>
+      <h2>Licence</h2>
+      <p>Our Home is free and open source under the MIT licence. The parts made by others are listed with their own licences. It is written with an AI coding assistant.</p>
+    </div>
+    <p class="actions end"><a class="button" href="https://github.com/SoloSaftis/our-home/blob/main/LICENSE">MIT licence</a> <a class="button" href="https://github.com/SoloSaftis/our-home/blob/main/web/CREDITS.md">Credits</a></p>
+  </section>
+</main>
+
+<footer>
+  <p>Our Home by SoloSaftis · <a href="https://github.com/SoloSaftis/our-home">GitHub</a> · <a href="https://github.com/SoloSaftis/our-home/issues">Report a problem</a></p>
+  <p class="muted">Home Assistant is the name of its makers; Our Home is not made by them.</p>
+</footer>
+<script src="live.js"></script>
+</body>
+</html>
