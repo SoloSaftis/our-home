@@ -27,9 +27,15 @@ export function machines(H, S) {
 
 export function drive(H, S, t, dt, quick) { // everything goes to where the home says it is; true when something big has moved
   let moved = false; const go = (v, w, s) => quick ? w : v + Math.max(-s * dt, Math.min(s * dt, w - v));
-  for (const k of ["mower", "vacuum"]) { const b = H.robots?.[k], s = S[k]; if (!b || !s) continue; const p = s.track, [mx, mz] = b.r.move; let i = 0; while (i < p.length - 2 && t > p[i + 1][0]) i++; const a = p[i], e = p[i + 1]; if (["docked", "charging"].includes(s.state) || !e) { const parked = !["paused", "waiting"].includes(s.state), [x, z, turn] = parked ? s.dock : [a[1], a[2]]; b.g.position.x = x + mx; b.g.position.z = z + mz; if (parked) b.g.rotation.y = -(turn + 180) * Math.PI / 180; b.g.userData.set = 0; } else { const f = Math.max(0, Math.min(1, (t - a[0]) / (e[0] - a[0] || 1))), x = a[1] + (e[1] - a[1]) * f + mx, z = a[2] + (e[2] - a[2]) * f + mz, far = Math.hypot(e[1] - a[1], e[2] - a[2]) > .02; if (far) steer(b.g, x, z, Math.atan2(e[1] - a[1], -(e[2] - a[2]))); else { b.g.position.x = x; b.g.position.z = z; } }
+  for (const k of ["mower", "vacuum"]) { const b = H.robots?.[k], s = S[k]; if (!b || !s) continue;
+    if (!S.demo) {
+      const hide = s.state !== "docked";
+      if (!!b.g.userData.off !== hide) { b.g.userData.off = hide; b.g.visible = !hide; moved = true; }
+      if (hide) { H.things.delete(k); continue; }
+    }
+    const p = s.track, [mx, mz] = b.r.move; let i = 0; while (i < p.length - 2 && t > p[i + 1][0]) i++; const a = p[i], e = p[i + 1]; if (["docked", "charging"].includes(s.state) || !e) { const parked = !["paused", "waiting"].includes(s.state), [x, z, turn] = parked ? s.dock : [a[1], a[2]]; b.g.position.x = x + mx; b.g.position.z = z + mz; if (parked) b.g.rotation.y = -(turn + 180) * Math.PI / 180; b.g.userData.set = 0; } else { const f = Math.max(0, Math.min(1, (t - a[0]) / (e[0] - a[0] || 1))), x = a[1] + (e[1] - a[1]) * f + mx, z = a[2] + (e[2] - a[2]) * f + mz, far = Math.hypot(e[1] - a[1], e[2] - a[2]) > .02; if (far) steer(b.g, x, z, Math.atan2(e[1] - a[1], -(e[2] - a[2]))); else { b.g.position.x = x; b.g.position.z = z; } }
     b.g.position.y = b.up(b.g.position.x, b.g.position.z) + (k === "vacuum" ? .004 : 0); if (k === "mower" && (H.mowed = (H.mowed || 0) + 1) % 12 === 0) moved = "small"; H.things.set(k, {x: b.g.position.x, y: b.g.position.y + .15, z: b.g.position.z, level: Math.max(0, b.level), room: b.r.id}); }
-  if (H.cover && S.pool) { const c = H.cover, w = 1 - S.pool.cover, was = c.at; c.at = c.at === undefined ? w : go(c.at, w, .03); const n = Math.round(c.at * c.n); if (n !== c.shown) { c.shown = n; for (const {m, all} of c.mesh) m.geometry.setDrawRange(0, all / c.n * n); c.g.userData.off = !n; c.g.visible = !!n; } if (was !== c.at) moved = true; }
+  if (H.cover && S.pool) { const c = H.cover, w = S.pool.cover == null ? 0 : 1 - S.pool.cover, was = c.at; c.at = !S.demo || c.at === undefined ? w : go(c.at, w, .03); const n = Math.round(c.at * c.n); if (n !== c.shown) { c.shown = n; for (const {m, all} of c.mesh) m.geometry.setDrawRange(0, all / c.n * n); c.g.userData.off = !n; c.g.visible = !!n; } if (was !== c.at) moved = true; }
   for (const b of H.blinds || []) { const s = S.blinds?.find(q => q.id === b.id); if (!s) continue; const was = b.k; b.k = b.k === undefined ? s.shut / 100 : go(b.k, s.to / 100, .05); if (was === b.k) continue; b.g.scale.y = Math.max(.001, b.k * b.tall); b.bar.position.y = b.y - b.k * b.tall - .006; moved = true; }
   return moved;
 }

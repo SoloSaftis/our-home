@@ -20,7 +20,7 @@ const SHOWS = (() => {
   // What a lamp looks like now: null when it is off
   function lamp(S, room, l, t) {
     const v = S.lights[l.id]; if (!v?.on) return null;
-    const on = S.shows?.on[room.id]; if (on && l.color && DRAW[on.id]) return DRAW[on.id](room.lights.indexOf(l), t);
+    const on = S.shows?.on[room.id]; if (S.demo && on && l.color && DRAW[on.id]) return DRAW[on.id](room.lights.indexOf(l), t);
     return [v.color ? hex(v.color) : warm, (v.bri ?? 80) / 100];
   }
   return {lamp, css: c => "#" + c.map(v => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, "0")).join(""), strip: id => Array.from({length: 9}, (_, i) => { const [c, k] = DRAW[id](i, 3 + i * 3.7); return c.map(v => v * (.35 + .65 * k)); }), known: id => !!DRAW[id]};

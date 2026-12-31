@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Our Home: one calm page for a whole home</title>
-<meta name="description" content="A demo of one calm page for a whole home: the house in 3D, lights, heating, security, music, energy and who may see what. The house is invented. Free and open source.">
+<meta name="description" content="One calm page for a whole home: the house in 3D, lights, heating, security, music, energy and who may see what. Try it with an invented house, or connect it to your own Home Assistant. Free and open source.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
@@ -17,18 +17,19 @@
     <a href="#pictures">Pictures</a>
     <a href="#people">Who sees what</a>
     <a href="#start">Try it</a>
+    <a href="#real">Your home</a>
     <a href="https://github.com/SoloSaftis/our-home">GitHub</a>
   </nav>
 </header>
 
 <main>
   <section class="hero">
-    <p class="kicker">Demo · an invented house · free and open source</p>
+    <p class="kicker">An invented house to try · or your own, through Home Assistant · free and open source</p>
     <h1>One calm page<br>for a whole home.</h1>
     <p class="lead">Walk through the house in 3D, furnished and lit as it is right now. Lights, heating, doors, music, solar power, the pool and the robots are all in one place, and each person sees only their own part.</p>
     <p class="actions">
       <a class="button main" href="demo/">Open the live demo</a>
-      <a class="button" href="https://github.com/SoloSaftis/our-home/releases/latest">Download</a>
+      <a class="button" href="https://github.com/SoloSaftis/our-home/archive/refs/heads/main.zip">Download</a>
       <a class="button" href="https://github.com/SoloSaftis/our-home">See the source</a>
     </p>
     <figure class="shot">
@@ -41,11 +42,11 @@
     <h2>What it does</h2>
     <div class="grid">
       <article><h3>The house, live</h3><p>See it from above, floor by floor, or walk through the rooms. Turn on a lamp and the room lights up.</p></article>
-      <article><h3>Lights and heating</h3><p>Every lamp and every room, with colours, light shows, and what is warming up right now.</p></article>
+      <article><h3>Lights and heating</h3><p>Every lamp and every room, with colours, light shows, a weekly heating plan, and what is warming up right now.</p></article>
       <article><h3>Security</h3><p>Locks, doors, windows, cameras and doorbells on one page. Unlocking a door always asks once more.</p></article>
       <article><h3>TV and music</h3><p>What is playing and where, with the speakers and the TV together.</p></article>
       <article><h3>Energy</h3><p>What the home uses, what the sun gives, and when the car charges.</p></article>
-      <article><h3>Everyday things</h3><p>The pool, the robot mower and vacuum, the garden, home tasks and a shopping list for the family.</p></article>
+      <article><h3>Everyday things</h3><p>The pool, the robot mower and vacuum, the garden and its watering, home tasks and a shopping list for the family.</p></article>
     </div>
   </section>
 
@@ -92,7 +93,21 @@
       <li><b>Open</b> <code>http://127.0.0.1:47870</code> and choose who to come in as. <a href="https://github.com/SoloSaftis/our-home/blob/main/docs/GUIDE.md">The guide with pictures</a> shows every page.</li>
       <li><b>Draw your own home,</b> if you like: the whole house is made from <a href="https://github.com/SoloSaftis/our-home/blob/main/docs/HOME-FILE.md">one file</a>.</li>
     </ol>
-    <p class="muted"><b>This is a demo.</b> The house, the people and all readings are made up. It cannot control a real home: it does not connect to Home Assistant or any other system yet. The download is for your own computer, not for putting on the internet. No independent security expert has checked it.</p>
+    <p class="muted"><b>In the demo everything is made up:</b> the house, the people and all readings. Nothing pressed there can reach a real home.</p>
+  </section>
+
+  <section id="real" class="split">
+    <div>
+      <h2>Your own home</h2>
+      <p>New, and early: the page can also show your real home, through Home Assistant. It makes a first drawing from your areas, and you put it right. It only looks until you allow more, and locks and the alarm need a yes of their own.</p>
+      <p><a class="button" href="https://github.com/SoloSaftis/our-home/blob/main/docs/REAL-HOME.md">How to begin</a></p>
+    </div>
+    <ul class="checks">
+      <li>It runs beside Home Assistant, on a computer with Python 3.11 or newer. Nothing is installed in Home Assistant.</li>
+      <li>It has been tried with a real Home Assistant with invented devices only, never with real ones. Take a backup first.</li>
+      <li>It is not a smoke alarm, a burglar alarm or frost protection. Keep the real ones.</li>
+      <li>Do not put it on the open internet. No independent security expert has checked it.</li>
+    </ul>
   </section>
 
   <section class="split">

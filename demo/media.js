@@ -28,8 +28,32 @@ function found(q) { // what the invented library has for these letters
 }
 const shelf = l => l.length ? `<div class="shelf">${l.map(([v, n, s, id]) => `<div>${button("playthis", v, `${COVER(id)}<b>${esc(n)}</b><small>${esc(s)}</small>`)}${star(v)}</div>`).join("")}</div>` : "";
 
+function homePlayers(M, may) {
+  const all = players(), p = all.find(q => q.id === SEE.player) || all.find(q => q.playing) || all[0];
+  const status = q => q.state ? q.state[0].toUpperCase() + q.state.slice(1) : "State unknown";
+  const list = all.map(q => `<div class="player${q === p ? " chosen" : ""}">${button("player", q.id, `${art(q)}<span><b>${esc(q.name)}</b><small>${esc([status(q), q.now?.title].filter(Boolean).join(" · "))}</small></span>`, `aria-pressed="${q === p}"`)}</div>`).join("");
+  const moods = M.moods.length ? "<h2>Moods</h2>" + M.moods.map(m => `<div class="player mood"><span><b>${esc(m.name)}</b></span>${may && SEE.S.contact ? button("applyMood", m.id, "Apply", 'class="act quiet"') : ""}</div>`).join("") : "";
+  const start = head("TV and music") + warn() + `<div class="music"><div class="where">${list}${moods}</div>`;
+  if (!p) return start + "</div>";
+  SEE.player = p.id;
+  const can = k => may && p.can.includes(k), act = (k, text) => can(k) ? button("mact", k + "," + p.id, text, 'class="act quiet"') : "";
+  const keys = [["previous", "back", "Previous"], ["play", "play", "Play"], ["pause", "pause", "Pause"], ["next", "ahead", "Next"]]
+    .filter(([k]) => can(k)).map(([k, i, n]) => small("mact", k + "," + p.id, i, n)).join("");
+  const song = p.now, tv = p.tv, time = v => v == null ? "Unknown" : clock(v);
+  const position = song ? `<div class="seek"><time data-pos>${time(song.pos)}</time>${can("seek") ? `<input type="range" min="0" max="${song.len}" value="${song.pos}" data-m="seek" data-v="${esc(p.id)}" aria-label="Position">` : " of "}<time>${time(song.len)}</time></div>` : "";
+  const volume = !p.on ? "" : can("volume") && p.volume != null ? `<div class="vol"><span>Volume</span><input type="range" min="0" max="100" value="${p.volume}" data-m="volume" data-v="${esc(p.id)}" aria-label="Volume"><b>${p.volume}</b></div>` : `<p>Volume ${p.volume == null ? "unknown" : p.volume + "%"}</p>`;
+  const sources = tv && p.on ? `<p>Source ${esc(tv.source || "unknown")}</p><div class="chips">${can("source") ? tv.sources.map(s => button("source", p.id + "," + s, esc(s), `class="chip" aria-pressed="${s === tv.source}"`)).join("") : ""}</div>` : "";
+  const group = all.filter(q => q !== p && p.group.includes(q.id)).map(q => q.name);
+  const join = can("join") && p.leader === p.id ? all.filter(q => q !== p && q.can.includes("join") && q.group.length === 1).map(q => button("mjoin", q.id + "," + p.id, "Add " + esc(q.name), 'class="act quiet"')).join("") : "";
+  return start + `<div class="playing"><section class="card nowbox"><div class="big2">${art(p)}</div><div>
+    <small>${esc(p.name)} · ${esc(status(p))}</small><h2>${esc(song ? song.title || "Title unknown" : status(p))}</h2><p>${esc([song?.artist, song?.album].filter(Boolean).join(" · "))}</p>
+    ${position}${keys ? `<div class="keys">${keys}</div>` : ""}${volume}${sources}
+    <div class="line">${act("on", "Turn on")}${act("off", "Turn off")}</div></div></section>
+    ${group.length || join || can("leave") ? `<section class="card"><h2>Rooms together</h2><p>${esc(group.join(", "))}</p><div class="line">${join}${act("leave", "Leave the group")}</div></section>` : ""}</div></div>`;
+}
+
 VIEW.media = () => {
-  const S = SEE.S, M = S.media, L = SEE.library, may = S.allow.change; if (!M) return head("TV and music") + "<p>Ask the owner if you want to use the speakers.</p>"; if (!L) return head("TV and music");
+  const S = SEE.S, M = S.media, L = SEE.library, may = S.allow.change; if (!M) return head("TV and music") + "<p>Ask the owner if you want to use the speakers.</p>"; if (!S.demo) return homePlayers(M, may); if (!L) return head("TV and music");
   const p = players().find(p => p.id === SEE.player) || players().find(p => p.playing) || players()[0]; SEE.player = p.id; const together = players().filter(q => p.group.includes(q.id) && q !== p), [t, s] = what(p), tv = p.tv, song = p.now?.len && !tv?.on, tab = SEE.tab || "albums", no = may ? "" : "disabled";
   const free = players().filter(q => !p.group.includes(q.id));
   const now = `<section class="card nowbox"><div class="big2">${art(p)}</div><div><small>${esc(p.name)}${together.length ? " and " + (together.length === 1 ? esc(name3(together[0])) : together.length + " more rooms") : ""}${p.more ? `, with ${p.more} other ${p.more === 1 ? "room" : "rooms"}` : ""}</small><h2>${esc(t)}</h2><p>${esc(s)}</p>
@@ -55,10 +79,11 @@ Object.assign(ACT, {
   player(v) { SEE.player = v; draw(); if (innerWidth < 1000) page.querySelector(".nowbox")?.scrollIntoView({behavior: "smooth", block: "center"}); }, mact(v) { const [a, id] = v.split(","); return media(a, id); }, mshuffle: id => media("shuffle", id, {on: !players().find(p => p.id === id).shuffle}), mrepeat: id => media("repeat", id, {on: !players().find(p => p.id === id).repeat}),
   mtab(v) { SEE.tab = v; draw(); if (v === "search") $("#find")?.focus(); }, addmode() { SEE.add = !SEE.add; draw(); }, playthis(v) { document.activeElement?.blur(); const p = players().find(p => p.id === SEE.player), add = SEE.add && p.now?.len && !v.startsWith("radio:"); return media(add ? "add" : "play", p.id, {what: v}).then(d => { if (d && add) say("Added to the queue"); }); },
   jump: v => media("jump", SEE.player, {at: +v}), mdrop(v) { const [id, i] = v.split(","); return media("drop", id, {at: +i}); }, mjoin(v) { const [id, to] = v.split(","); return media("join", id, {to}); }, mleave: v => media("leave", v.split(",")[0]), async mmove(v) { const [id, to] = v.split(","); if (await media("move", id, {to})) { SEE.player = to; shut(); draw(); } },
-  tv: id => media("tv", id, {on: !players().find(p => p.id === id).tv.on}), source(v) { const [id, source] = v.split(","); return media("source", id, {source}); }, mood: id => go({do: "mood", id, on: !SEE.S.media.moods.find(m => m.id === id).on}), fav(v) { FAV.turn(v); draw(); if (SEE.tab === "search") foundNow(); }, toplayer(v) { SEE.player = v; ACT.view("media"); }
+  applyMood: id => go({do: "mood", id, on: true}),
+  tv: id => media("tv", id, {on: !players().find(p => p.id === id).tv.on}), source(v) { const [id, ...parts] = v.split(","); return media("source", id, {source: parts.join(",")}); }, mood: id => go({do: "mood", id, on: !SEE.S.media.moods.find(m => m.id === id).on}), fav(v) { FAV.turn(v); draw(); if (SEE.tab === "search") foundNow(); }, toplayer(v) { SEE.player = v; ACT.view("media"); }
 });
 function foundNow() { const e = $("#found"); if (e) put(e, found(SEE.find || "")); }
 document.addEventListener("input", e => { const d = e.target.dataset; if (e.target.id === "find") { SEE.find = e.target.value; foundNow(); } if (!d.m) return; drag = true; if (d.m === "volume") e.target.nextElementSibling.textContent = e.target.value; else $("[data-pos]").textContent = clock(e.target.value); });
 document.addEventListener("change", async e => { const d = e.target.dataset; if (!d.m) return; const v = +e.target.value; e.target.blur(); await media(d.m, d.v, d.m === "seek" ? {to: v} : {value: v}); drag = false; draw(); });
-function placeInSong() { if (drag || SEE.view !== "media" || !SEE.S) return; const p = players().find(p => p.id === SEE.player), e = page.querySelector("[data-m=seek]"); if (!p?.now?.len || !e) return; const v = Math.min(p.now.len, p.now.pos + (p.playing ? seconds() : 0)); e.value = v; $("[data-pos]").textContent = clock(v); }
+function placeInSong() { if (drag || SEE.view !== "media" || !SEE.S?.demo) return; const p = players().find(p => p.id === SEE.player), e = page.querySelector("[data-m=seek]"); if (!p?.now?.len || !e) return; const v = Math.min(p.now.len, p.now.pos + (p.playing ? seconds() : 0)); e.value = v; $("[data-pos]").textContent = clock(v); }
 HOOKS.push(placeInSong); setInterval(placeInSong, 500);
