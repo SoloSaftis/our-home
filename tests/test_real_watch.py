@@ -1,4 +1,5 @@
 """Only the invented Home Assistant in test_real."""
+import base64
 import json
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -6,6 +7,7 @@ from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
 
 from test_real import Base
+from ourhome.mcp import Mcp
 from ourhome.server import handler
 
 
@@ -136,6 +138,21 @@ class Watch(Base):
             return r.status, r.read()
         finally:
             conn.close()
+
+    def test_a_picture_for_an_ai(self):
+        """Only with its own switch, only the cameras of its person, and written down."""
+        self.read()
+        robot, png = Mcp(self.app), b"\x89PNG\r\n\x1a\n" + bytes(20)
+        self.house.link.picture = lambda e: ("image/png", png)
+        ask = lambda who, level, i="inside": robot.answer((who, level), dict(jsonrpc="2.0", id=1, method="tools/call", params=dict(name="camera_picture", arguments=dict(camera=i))))[1]["result"]
+        self.assertTrue(ask(self.owner, dict(change=True, doors=True))["isError"])
+        self.assertTrue(ask(self.owner, dict(pictures=True))["isError"])  # somebody is home, and this camera is only for when nobody is
+        self.read(**{"alarm_control_panel.home": "armed_away"})
+        got = ask(self.owner, dict(pictures=True))
+        self.assertEqual((got["isError"], got["content"][0]["type"], base64.b64decode(got["content"][0]["data"])), (False, "image", png))
+        self.people.access(self.guest, ["hall"], ["cameras"])
+        self.assertTrue(ask(self.guest, dict(pictures=True))["isError"])
+        self.assertIn("camera picture", self.app.activity(self.owner)[0]["text"])
 
     def test_pictures(self):
         self.start_page()

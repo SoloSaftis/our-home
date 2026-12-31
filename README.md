@@ -72,6 +72,10 @@ The folder `my` is left out of git, so your own home is not shared by accident.
 - Passwords and keys are not stored, only a one-way check of them. After five wrong tries, each new try has to wait.
 - Unlocking a door, or opening the garage, always asks once more.
 
+## For an AI assistant
+
+An AI such as Claude can look at the home and help with it, through MCP. It acts for one person and gets at most what that person may. It only looks until you allow more. [How to begin](docs/AI.md).
+
 ## What it does not do
 
 - **With a real home** all the pages above are there, for what the home has. Not from here: talking at the door, making or editing automations, and choosing rooms for the vacuum cleaner. [What each part needs](docs/HOME-FILE.md#with-a-real-home).

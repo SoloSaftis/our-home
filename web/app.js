@@ -2,6 +2,10 @@
 const $ = s => document.querySelector(s), page = $("#page"), box = $("#box");
 const SEE = {in: null, view: "home", floor: null, layer: "light", room: null, sheet: null, note: null, at: "all", show: null, S: null, curves: null, acts: null, folk: null, lost: false};
 const ICON = {
+  moon: "M20 15A9 9 0 0 1 9 4a8.5 8.5 0 1 0 11 11z", unlocked: "M7 11V8a5 5 0 0 1 10 0M5 11h14v9H5zM12 14v3",
+  calendar: "M4 6h16v14H4zM8 3v5M16 3v5M4 11h16M8 15h3", tasks: "m3 7 2 2 4-5M12 7h9M3 16l2 2 4-5M12 16h9",
+  arrange: "M4 7h3m4 0h9M4 17h9m4 0h3M7 4h4v6H7zM13 14h4v6h-4z", up: "m5 14 7-7 7 7", down: "m5 10 7 7 7-7",
+  empty: "M4 4h16v16H4z", checked: "M4 4h16v16H4zM8 12l3 3 5-6",
   home: "M4 11 12 4l8 7M6 9.5V20h12V9.5", plan: "M4 5h16v14H4zM11 5v6H4M11 15v4M20 12h-5", heat: "M6 5v14M10 5v14M14 5v14M18 5v14M4 8h16M4 16h16", power: "M13 3 6 13h5l-1 8 7-10h-5z", more: "M5 7h14M5 12h14M5 17h14",
   door: "M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5zM12 14v3", alarm: "M12 3 5 6v6c0 4.500 3 7.500 7 9 4-1.500 7-4.500 7-9V6z", bulb: "M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-.7.700-1 1.300-1 2H9c0-.700-.3-1.300-1-2z", next: "m9 6 6 6-6 6", people: "M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 20c0-3.500 2.500-6 6-6s6 2.500 6 6M16 5a3 3 0 0 1 0 6M18 14c2 .8 3 3 3 6", list: "M12 7v5l3 2M4 12a8 8 0 1 0 2.500-5.800M4 4v3.500h3.500", out: "M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9",
   gate2: "M4 5v15M20 5v15M4 9h16M4 17h16M8 9v8M12 9v8M16 9v8", security: "M4 7l12-3 1.500 4.500L6 12zM9 11.500V20M5 20h8M18 6l3-1", media: "M9 18V6l10-2v11M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 15a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z", machines: "M5 4h14v16H5zM8 7h2M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", play: "M8 5v14l11-7z", pause: "M8 5v14M16 5v14", ahead: "M6 5v14l9-7zM18 5v14", back: "M18 5v14l-9-7zM6 5v14", tv: "M4 6h16v11H4zM9 20h6", speaker: "M7 3h10v18H7zM12 17a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 7h.01",
@@ -12,14 +16,21 @@ const ICON = {
 const icon = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
 const deg = v => v == null ? "No reading" : (Math.round(v * 2) / 2 === v ? v : v.toFixed(1)) + "°";
 const watts = v => v == null ? "No reading" : v >= 1000 ? (v / 1000).toFixed(1) + " kW" : Math.round(v) + " W";
-const time = (t, o = {hour: "2-digit", minute: "2-digit"}) => new Date(t * 1000).toLocaleString("en-GB", {timeZone: SEE.S?.zone, ...o});
+// Keep the handful of clock formats between the three-second updates.
+const clocks = new Map();
+function time(t, options = {hour: "2-digit", minute: "2-digit"}, locale = "en-GB") {
+  const timeZone = SEE.S?.zone, key = JSON.stringify([locale, timeZone, options]);
+  if (!clocks.has(key)) clocks.set(key, new Intl.DateTimeFormat(locale, {timeZone, ...options}));
+  return clocks.get(key).format(t * 1000);
+}
+const localDay = t => time(t, {year: "numeric", month: "2-digit", day: "2-digit"}, "sv-SE");
 const rooms = () => SEE.S.floors.flatMap(f => f.rooms.map(r => ({...r, floor: f.name, where: f.id, ...SEE.S.rooms[r.id]})));
 const SKY = {Clear: "sun", "Partly cloudy": "partly", Cloudy: "cloud", "Light rain": "rain", Rain: "rain", "Heavy rain": "rain", Snow: "cloud", Sleet: "rain", Hail: "rain", Fog: "cloud", Windy: "cloud", Thunder: "rain", "Unusual weather": "cloud"}, DOOR = {open: "Open", closed: "Closed", opening: "Opening", closing: "Closing"};
 const COLOURS = {"#ffe1b8": "Warm white", "#ffb347": "Amber", "#ff7a3c": "Orange", "#ff5a6e": "Rose", "#ff4fb0": "Pink", "#8f5bff": "Violet", "#3f7bff": "Blue"};
-const day = d => { const now = new Date(SEE.S.at * 1000).toLocaleDateString("en-CA", {timeZone: SEE.S.zone}), n = Math.round((Date.parse(d) - Date.parse(now)) / 864e5); return n === 0 ? "Today" : n === 1 ? "Tomorrow" : n === -1 ? "Yesterday" : new Date(d + "T12:00Z").toLocaleDateString("en-GB", {weekday: "short", day: "numeric", month: "short"}); };
+const day = d => { const now = localDay(SEE.S.at), n = Math.round((Date.parse(d) - Date.parse(now)) / 864e5); return n === 0 ? "Today" : n === 1 ? "Tomorrow" : n === -1 ? "Yesterday" : time(Date.parse(d) / 1000, {timeZone: "UTC", weekday: "short", day: "numeric", month: "short"}); };
 const kwh = v => (v ?? 0).toFixed(1) + " kWh";
 const right = k => SEE.S.me.rights.includes(k), lit = r => r.lights.filter(l => SEE.S.lights[l.id].on).length;
-const button = (a, v, text, extra = "") => `<button data-a="${a}" data-v="${esc(v)}" data-k="${a}:${esc(v)}" ${extra}>${text}</button>`;
+const button = (a, v, text, extra = "", key = a + ":" + v) => `<button data-a="${a}" data-v="${esc(v)}" data-k="${esc(key)}" ${extra}>${text}</button>`;
 const toggle = (a, v, on, name) => button(a, v, "<i></i>", `class="sw" role="switch" aria-checked="${!!on}" aria-label="${esc(name)}" ${on == null ? "disabled" : ""}`);
 
 async function ask(path, body) {
@@ -98,13 +109,208 @@ const waterZone = (z, may) => {
 const roofBox = S => { if (!S.demo) return coverBox("roof", S.sun_roof); const g = S.sun_roof, out = g.state === "open" || g.state === "opening", can = S.allow.change && g.state; return `<h2>${esc(g.name)}</h2><div class="now"><b>${ROOF[g.state] || "No contact"}</b></div>${g.wait ? `<p class="note">${esc(g.wait)}. It stays in until the wind is calmer.</p>` : ""}${can ? button("roof", out ? "" : "1", out ? "Take it in" : "Put it out", `class="act${out ? "" : " quiet"}" ${g.wait && !out ? "disabled" : ""}`) : '<p class="soft">Look only.</p>'}<div class="lamp"><div><b>Moves by itself</b><small>Out in strong sun and in rain, in when it is windy</small></div>${toggle("roofauto", "", can ? g.auto : null, "The sun roof moves by itself")}</div>`; };
 const gateBox = S => { if (!S.demo) return coverBox("garage", S.garage_door); const g = S.garage_door, shut = g.state === "closed" || g.state === "closing", can = S.allow.change && S.allow.locks && g.state; return `<h2>${esc(g.name)}</h2><div class="now"><b>${DOOR[g.state] || "No contact"}</b></div>${!can ? '<p class="soft">Look only.</p>' : shut ? SEE.gate ? `<div class="line">${button("gate", "1", "Yes, open it", 'class="act red"')}${button("gatesure", "", "Leave it closed", 'class="act quiet"')}</div>` : button("gatesure", "1", "Open", 'class="act quiet"') : button("gate", "", "Close", 'class="act"')}`; };
 
+// The front page uses only the readings in this person's latest answer.
+function warmth(measured, wanted) {
+  const angle = t => Math.max(0, Math.min(1, (t - 5) / 30)) * 270;
+  const arc = 'cx="20" cy="20" r="16" pathLength="360" transform="rotate(135 20 20)"';
+  return `<svg class="dial" viewBox="0 0 40 36" aria-hidden="true">
+    <circle ${arc} stroke-dasharray="270 360" class="track"/>
+    <circle ${arc} stroke-dasharray="${n2(angle(measured))} 360"/>
+    <path d="M20 1V9" transform="rotate(${n2(angle(wanted) - 135)} 20 20)"/>
+    <path class="radiator" transform="translate(10 10) scale(.83)" d="${ICON.heat}"/></svg>`;
+}
+function powerLine(values) {
+  const readings = values?.filter(Number.isFinite);
+  if (!readings || readings.length < 2) return "";
+  const lo = Math.min(...readings), hi = Math.max(...readings);
+  let pen = "M", d = "";
+  values.forEach((v, i) => {
+    if (!Number.isFinite(v)) { pen = "M"; return; }
+    d += pen + n2(2 + i * 156 / (values.length - 1)) + " " + (hi === lo ? 14 : n2(25 - (v - lo) * 22 / (hi - lo)));
+    pen = "L";
+  });
+  return `<svg class="trace" viewBox="0 0 160 28" preserveAspectRatio="none" role="img" aria-label="Last three hours, ${watts(lo)} to ${watts(hi)}"><path d="${d}" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function tileBar(percent) {
+  return `<span class="tilebar" aria-hidden="true"><i data-css="width:${n2(Math.min(100, Math.max(0, percent)))}%"></i></span>`;
+}
+function homeTiles(S, all) {
+  const tiles = [];
+  function add(id, label, picture, value, detail = "", options = {}) {
+    tiles.push({id, label, picture, value, detail, action: "sheet", target: id, ...options});
+  }
+  const view = target => ({action: "view", target});
+  const w = S.weather;
+  if (w) {
+    const sky = SKY[w.word] || "cloud", dark = w.sun && daylight(S) < .5;
+    const hills = `<svg class="hills" viewBox="0 0 180 36" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 12Q48 2 98 18T180 6V36H0Z"/><path d="M0 26Q39 30 94 16T180 20V36H0Z"/></svg>`;
+    add("weather", "Weather", icon(dark && sky === "sun" ? "moon" : sky) + hills,
+      `${w.temp == null ? "No reading" : Math.round(w.temp) + "°"} ${esc(w.word.toLowerCase())}`, wet(S),
+      {...view("yard"), tone: dark ? "dusk" : sky === "sun" ? "clear" : "overcast", wide: true});
+  }
+  const lights = Object.values(S.lights), on = lights.filter(l => l.on).length, missing = lights.some(l => l.on == null);
+  if (lights.length) add("lights", "Lights", icon("bulb"), on ? on + " on" : missing ? "No contact" : "All off",
+    on && missing ? "Some have no contact" : "", {...view("plan"), tone: on ? "glow" : "",
+      extra: on && S.allow.change && !SEE.lost && S.contact !== false ?
+        button("alloff", "", "Turn all lights off", 'class="lightsOff"') : ""});
+
+  // Compare the same rooms on both sides of the dial, even if a sensor is silent.
+  const heated = all.filter(r => r.heating), pairs = heated.filter(r => r.temp != null && r.want != null);
+  if (heated.length) {
+    const mean = key => pairs.reduce((sum, r) => sum + r[key], 0) / pairs.length;
+    const temp = pairs.length ? mean("temp") : null, want = pairs.length ? mean("want") : null;
+    add("heat", "Heating", pairs.length ? warmth(temp, want) : icon("heat"), deg(temp) + (pairs.length > 1 ? " average" : ""),
+      pairs.length ? `Wanted ${deg(want)} · ${pairs.length === 1 ? esc(pairs[0].name) : pairs.length + " rooms"}` : "No temperature to compare",
+      {...view("heat"), tone: pairs.some(r => r.warming) ? "heating" : "", wide: true});
+  }
+  const e = S.energy;
+  if (e) {
+    const share = e.solar != null && e.now > 0 ? Math.min(100, Math.round(100 * e.solar / e.now)) : null;
+    const sun = share == null ? (e.now === 0 ? "No power in use" : "Sun share unknown") :
+      `<svg class="sunShare" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4" pathLength="100" stroke-dasharray="${share} 100"/></svg>${share}% from the sun`;
+    add("power", "Power now", icon("power"), watts(e.now), "solar" in e ? sun : "Used now",
+      {...view("power"), wide: true, graph: powerLine(e.recent)});
+  }
+  if (S.locks?.length) {
+    const unknown = S.locks.filter(k => !k.state), loose = S.locks.filter(k => k.state && k.state !== "locked");
+    add("doors", "Doors", icon(loose.length ? "unlocked" : "door"),
+      loose.length ? loose.length + " not locked" : unknown.length ? "No contact" : "Locked",
+      [...loose.map(k => esc(k.name)), ...unknown.map(k => esc(k.name) + " · no contact")].join(", "),
+      {tone: loose.length || unknown.length ? "attention" : "calm"});
+  }
+  if (S.alarm !== undefined) {
+    const calm = S.alarm === "disarmed" || S.alarm?.startsWith("armed_");
+    add("alarm", "Alarm", icon("alarm"), alarmWord(S.alarm), "", {tone: calm ? "calm" : "attention"});
+  }
+  const c = S.car;
+  if (c) add("car", "Car", icon("car"), c.battery == null ? "No reading" : Math.round(c.battery) + "%",
+    c.watts ? "Charging · " + watts(c.watts) : c.plugged == null ? "Plug state unknown" : c.plugged ? "Plugged in" : "Unplugged",
+    {graph: c.battery == null ? "" : tileBar(c.battery)});
+  const m = S.appliances?.find(a => a.id === "washer");
+  if (m) add("washer", "Washing machine", icon("machines"),
+    m.end ? until(m.end) : S.demo ? "Off" : ({running: "Running", done: "Done", idle: "Idle"})[m.status] || "No reading",
+    m.end ? "Ready at " + time(m.end) : m.last ? "Finished " + atDay(m.last) : "", {...view("machines"), tone: m.end ? "washing" : ""});
+  const players = S.media?.players || [], p = players.find(q => q.playing && q.now) || players.find(q => q.playing) || players.find(q => q.now) || players[0];
+  if (p) {
+    const music = p.playing || p.now || p.tv?.on, [title, artist] = p.now || p.tv?.on ? what(p) : [];
+    add("media", "TV and music", music && S.demo ? art(p) : icon("media"),
+      music ? esc(title || "Playing") : p.playing == null ? "No contact" : "Nothing playing",
+      music ? esc([p.playing === false && "Paused", artist, p.name].filter(Boolean).join(" · ")) : "",
+      {action: "toplayer", target: p.id, wide: true});
+  }
+  const b = S.board, has = k => b?.[k] && (!b.lists || b.lists.includes(k));
+  function board(id, label, picture, value, detail, graph = "") {
+    const warning = b.options?.[id]?.warning;
+    add(id, label, icon(picture), warning ? "No reading" : value, warning ? esc(warning) : detail,
+      {...view("board"), graph: warning ? "" : graph, wide: id === "dates"});
+  }
+  if (has("tasks")) {
+    const left = b.tasks.filter(t => !t.done), t = left[0];
+    board("tasks", "Tasks", "tasks", t ? left.length + " to do" : "All done",
+      t ? esc([t.text, t.who, t.day && day(t.day)].filter(Boolean).join(" · ")) : "",
+      b.tasks.length ? tileBar(100 * (1 - left.length / b.tasks.length)) : "");
+  }
+  if (has("dates")) {
+    const today = localDay(S.at);
+    const now = time(S.at);
+    const d = b.dates.find(d => d.day > today || d.day === today && (!d.time || d.time >= now));
+    board("dates", "Next event", "calendar", d ? day(d.day) + (d.time ? " · " + esc(d.time) : "") : "Nothing planned", d ? esc(d.text) : "");
+  }
+  if (has("shopping")) {
+    const left = b.shopping.filter(t => !t.done);
+    board("shopping", "Shopping", "board", left.length ? left.length + " to buy" : "Nothing to buy", esc(left.map(t => t.text).join(", ")));
+  }
+  if (S.garage_door) add("garage", "Garage door", icon("gate"), DOOR[S.garage_door.state] || "No contact", "",
+    {tone: S.garage_door.state === "closed" ? "calm" : "attention"});
+  if (S.sun_roof) add("roof", "Sun roof", icon("roof"), ROOF[S.sun_roof.state] || "No contact", esc(S.sun_roof.wait));
+  return tiles;
+}
+
+// Save tile names only. A saved choice can never add a tile to the current answer.
+const tileSettings = new Map();
+function tileOrder(tiles) {
+  const S = SEE.S, key = "tiles:" + JSON.stringify([S.home, S.demo, S.me.seat, S.me.name]);
+  if (!tileSettings.has(key)) {
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(key)); } catch {}
+    const list = a => Array.isArray(a) ? a.filter(v => typeof v === "string") : [];
+    tileSettings.set(key, {order: [...new Set(list(saved?.order))], hidden: list(saved?.hidden)});
+  }
+  const settings = tileSettings.get(key), {order, hidden} = settings;
+  const rank = id => order.includes(id) ? order.indexOf(id) : order.length;
+  tiles.sort((a, b) => rank(a.id) - rank(b.id));
+  return {tiles, key, settings, shown: tiles.filter(t => !hidden.includes(t.id))};
+}
+
+// Keep reading and tab order identical. Leave two pairs instead of a last row of one.
+function tileRows(shown, width) {
+  const three = width >= 540 && width < 1000 || width >= 1280;
+  const rows = [], items = shown.slice();
+  if (items.length === 1 || !three && items.length % 2) items.push({id: "choose"});
+  while (items.length) rows.push(items.splice(0, three && items.length !== 4 ? 3 : 2));
+  return rows;
+}
+function tilePanel(all) {
+  const {tiles, shown} = tileOrder(homeTiles(SEE.S, all));
+  if (!tiles.length) return "";
+  const rows = tileRows(shown, innerWidth);
+  const choose = inRow => button("sheet", "tiles", icon("arrange") + "Choose tiles",
+    inRow ? 'class="tile choose"' : 'class="choose"');
+  function tile(t) {
+    if (t.id === "choose") return choose(true);
+    const face = `<span class="tileTitle"><span aria-hidden="true">${t.picture}</span>${t.label}</span>
+      <b>${t.value}</b>${t.graph || ""}${t.detail ? `<small>${t.detail}</small>` : ""}`;
+    return `<div class="tile ${t.id} ${t.tone || ""}${t.wide ? " wide" : ""}">
+      ${button(t.action, t.target, face, 'class="tileFace"', "tile-" + t.id)}${t.extra || ""}</div>`;
+  }
+  return `<div class="tiles">${rows.map(row => `<div class="tileRow">${row.map(tile).join("")}</div>`).join("")}</div>` +
+    (rows.at(-1)?.at(-1).id === "choose" ? "" : choose(false));
+}
+SHEETS.tiles = () => {
+  const {tiles, settings} = tileOrder(homeTiles(SEE.S, rooms()));
+  const move = (t, up, edge) => button(up ? "tileUp" : "tileDown", t.id, icon(up ? "up" : "down"),
+    `aria-label="Move ${t.label} ${up ? "up" : "down"}" aria-disabled="${edge}" ${edge ? 'tabindex="-1"' : ""}`);
+  const rows = tiles.map((t, i) => {
+    const show = !settings.hidden.includes(t.id);
+    return `<div class="tileOption">${button("tileShow", t.id, icon(show ? "checked" : "empty") + t.label,
+      `role="checkbox" aria-checked="${show}"`)}${move(t, true, i === 0)}${move(t, false, i === tiles.length - 1)}</div>`;
+  });
+  return ["Choose tiles", `<div class="tileEditor"><p>Tick the tiles to show. Use the arrows to change their order.</p>
+    ${rows.join("")}${button("tileReset", "", "Restore original tiles", 'class="plain"')}<small role="status"></small></div>`];
+};
+function editTiles(id, step) {
+  const {tiles, key, settings} = tileOrder(homeTiles(SEE.S, rooms()));
+  const i = tiles.findIndex(t => t.id === id);
+  let message;
+  if (!id) {
+    settings.order = []; settings.hidden = [];
+    message = "Original tiles restored.";
+  } else if (i < 0) return;
+  else if (!step) {
+    const shown = !settings.hidden.includes(id);
+    settings.hidden = shown ? [...settings.hidden, id] : settings.hidden.filter(k => k !== id);
+    message = tiles[i].label + (shown ? " hidden." : " shown.");
+  } else {
+    if (!tiles[i + step]) return;
+    const order = tiles.map(t => t.id);
+    [order[i], order[i + step]] = [order[i + step], id];
+    settings.order = order;
+    message = `${tiles[i].label} moved to ${i + step + 1} of ${tiles.length}.`;
+  }
+  try { localStorage.setItem(key, JSON.stringify(settings)); }
+  catch { message += " This browser could not save the change."; }
+  draw();
+  const status = box.querySelector(".tileEditor [role=status]");
+  if (status) status.textContent = message;
+  document.activeElement?.scrollIntoView({block: "nearest"});
+}
+
 const VIEW = {
   home() {
-    const S = SEE.S, all = rooms(), on = all.reduce((n, r) => n + lit(r), 0), h = +time(S.at, {hour: "2-digit", hourCycle: "h23"}), warming = all.filter(r => r.warming), open = all.filter(r => r.open.length);
-    const tile = (a, i, t, s) => a ? button("sheet", a, `${icon(i)}<span><b>${s}</b><small>${t}</small></span>`, 'class="tile"') : "";
-    return `<div class="split"><div class="side">${head(`Good ${h < 5 ? "night" : h < 12 ? "morning" : h < 18 ? "afternoon" : "evening"}, ${esc(S.me.name)}`, `<div class="clock">${time(S.at)}</div><div class="soft">${time(S.at, {weekday: "long", day: "numeric", month: "long"})}</div>`)}${S.weather ? button("view", "yard", `${icon(SKY[S.weather.word])}<span><b>${Math.round(S.weather.temp)}° ${S.weather.word.toLowerCase()}</b><small>${wet(S)}</small></span>`, 'class="tile sky"') : ""}${warn()}
-      <div class="tiles">${S.locks?.length ? tile("doors", "door", "Doors", doors()) : ""}${S.alarm !== undefined ? tile("alarm", "alarm", "Alarm", alarmWord(S.alarm)) : ""}${S.energy ? button("view", "power", `${icon("power")}<span><b>${watts(S.energy.now)}</b><small>${S.energy.solar > 0 ? "Used now, " + watts(S.energy.solar) + " from the sun" : "Used now"}</small></span>`, 'class="tile"') : ""}${S.garage_door ? tile("garage", "gate", "Garage door", DOOR[S.garage_door.state] || "No contact") : ""}${S.sun_roof ? tile("roof", "roof", "Sun roof", ROOF[S.sun_roof.state] || "No contact") : ""}${S.car ? tile("car", "car", S.car.watts ? "Car, charging " + watts(S.car.watts) : "Car", S.car.battery == null ? "No reading" : Math.round(S.car.battery) + "%") : ""}${button("alloff", "", `${icon("bulb")}<span><b>${on ? "Turn off " + on : all.some(silent) ? "No contact" : "All off"}</b><small>Lights</small></span>`, `class="tile" ${on && S.allow.change ? "" : "disabled"}`)}</div>
-      ${S.board ? `<h2>Family board</h2><button data-a="view" data-v="board" data-k="toboard" class="card peek">${[...S.board.dates.slice(0, 2).map(d => `<span><b>${esc(d.text)}</b><small>${day(d.day)}${d.time ? " at " + d.time : ""}</small></span>`), ...S.board.tasks.filter(t => !t.done).slice(0, 2).map(t => `<span><b>${esc(t.text)}</b><small>${["To do", t.who && esc(t.who), t.day && day(t.day).replace(/^To|^Yes/, q => q.toLowerCase())].filter(Boolean).join(", ")}</small></span>`)].join("")}<span><b>Shopping</b><small>${esc(S.board.options?.shopping.warning || S.board.shopping.filter(t => !t.done).map(t => t.text).join(", ") || "Nothing to buy")}</small></span></button>` : ""}
+    const S = SEE.S, all = rooms(), h = +time(S.at, {hour: "2-digit", hourCycle: "h23"}), warming = all.filter(r => r.warming), open = all.filter(r => r.open.length);
+    return `<div class="split"><div class="side">${head(`Good ${h < 5 ? "night" : h < 12 ? "morning" : h < 18 ? "afternoon" : "evening"}, ${esc(S.me.name)}`, `<div class="clock">${time(S.at)}</div><div class="soft">${time(S.at, {weekday: "long", day: "numeric", month: "long"})}</div>`)}${warn()}
+      ${tilePanel(all)}
       ${open.length ? `<p class="note">Open now: ${open.flatMap(r => r.open.map(o => esc(r.name) + ", " + esc(o).toLowerCase())).join("; ")}</p>` : ""}
       ${S.floors.map(f => `<h2>${esc(f.name)}</h2><div class="card list">${f.rooms.map(r => { const q = S.rooms[r.id], n = lit(r); return `<div class="room">${button("room", r.id, `<span><b>${esc(r.name)}${q.here ? '<i class="here" title="Somebody is there"></i>' : ""}</b><small>${r.lights.length ? n ? n === r.lights.length ? "Lights on" : n + " of " + r.lights.length + " on" : silent(r) ? "No contact" : "Lights off" : ""}</small></span><em class="${q.warming ? "warm" : ""}">${f.outside && q.temp == null ? "" : deg(q.temp)}</em>`, 'class="name"')}${r.lights.length ? toggle("lights", r.id, r.lights.every(l => S.lights[l.id].on == null) ? null : n > 0, "Lights, " + r.name) : ""}</div>`; }).join("")}</div>`).join("")}
       ${warming.length ? `<h2>Warming</h2><div class="card groups">${S.floors.map(f => [f, warming.filter(r => r.floor === f.name)]).filter(q => q[1].length).map(([f, l]) => `<div><span class="soft">${esc(f.name)}</span><div class="chips">${l.map(r => button("room", r.id, esc(r.name), 'class="chip"')).join("")}</div></div>`).join("")}</div>` : ""}
@@ -188,6 +394,10 @@ function curve(r) {
 function sheet() {
   const q = SEE.sheet, S = SEE.S; if (!q || !S) { if (box.open) box.close(); return; }
   if (q.kind === "week" && box.querySelector("input:focus")) return;
+  // The owner may have removed access while a tile was open.
+  if ((q.kind === "doors" && !S.locks?.length) || (q.kind === "alarm" && S.alarm === undefined) ||
+      (q.kind === "garage" && !S.garage_door) || (q.kind === "roof" && !S.sun_roof) ||
+      (q.kind === "car" && !S.car)) return shut();
   let t = "", h = ""; const ok = S.allow.change;
   if (q.kind === "room") {
     const r = rooms().find(r => r.id === q.id); if (!r) return; t = esc(r.name);
@@ -212,13 +422,30 @@ function sheet() {
       <h3>Way in</h3><form id="pass" class="line"><label>Username<input name="user" autocomplete="off" value="${esc(p.user || "")}" required></label><label>New password<input name="password" type="password" autocomplete="new-password" minlength="10" required></label><button class="act">Save</button></form>
       ${q.key ? `<p>The new key, shown this one time:</p><p class="key">${esc(q.key)}</p>` : `<p class="soft">A key is a long code to type in once. Making a new one signs out all phones and removes the username, for when a phone is lost.</p>`}
       <div class="line">${button("newkey", p.id, q.sure === "key" ? "Yes, make a new key" : "New key", 'class="act quiet"')}${button("remove", p.id, q.sure === "remove" ? "Yes, remove" : "Remove person", `class="act ${q.sure === "remove" ? "red" : "quiet"}"`)}</div>`;
+    h += aiBox(p, q);
     if (!S.demo) h += `<p class="soft">Account number for the home file · ${esc(p.id)}</p>`;
   }
   if (box.querySelector("form input:focus") && box.was && q.kind === "person" && !sheet.force) return; // never while somebody is writing
-  put(box, `<div class="top"><h2>${t}</h2>${button("close", "", "Close", 'class="plain"')}</div>${h}`);
+  box.setAttribute("aria-labelledby", "sheetTitle");
+  put(box, `<div class="top"><h2 id="sheetTitle">${t}</h2>${button("close", "", "Close", 'class="plain"')}</div>${h}`);
   if (!box.open) { box.showModal(); box.focus(); }
 }
-box.addEventListener("close", () => { if (!box.open) SEE.sheet = null; }); // the message can come late, when the next box is open already
+const AI = {change: "Change everyday things", doors: "Doors, alarm and automations", pictures: "See camera pictures"};
+function aiBox(p, q) { // an AI assistant that acts for this person, with a key of its own
+  if (window.INSIDE) return `<h3>AI assistant</h3><p>In the program you download, an AI such as Claude can have a key of its own here. Not in this demo on the web.</p>`;
+  const may = q.may ??= p.ai ? Object.keys(AI).filter(k => p.ai[k]) : [], url = location.origin + "/mcp";
+  return `<h3>AI assistant</h3><p>An AI such as Claude can look at the home for ${esc(p.name)}. It sees only what ${esc(p.name)} sees, and what it reads is sent to the company behind it. ${p.ai ? `<b>It has a key now${Object.keys(AI).some(k => p.ai[k]) ? ": " + Object.keys(AI).filter(k => p.ai[k]).map(k => AI[k].toLowerCase()).join(", ") : ", and only looks"}.</b>` : "It has no key now."}</p>
+    <div class="chips">${Object.entries(AI).map(([k, n]) => button("aimay", k, esc(n), `class="chip" aria-pressed="${may.includes(k)}"`)).join("")}</div>
+    ${may.includes("doors") ? `<p class="note">An AI can be mistaken, or be tricked by a text it reads. With this on, it can unlock and turn off the alarm.</p>` : ""}
+    ${SEE.S.demo ? `<p class="soft">In the demo the key works until the demo stops.</p>` : ""}${q.ai ? `<p>The AI key, shown this one time:</p><p class="key">${esc(q.ai)}</p><p>In Claude Code on this computer:</p><p class="key">claude mcp add --transport http our-home ${esc(url)} --header "Authorization: Bearer ${esc(q.ai)}"</p>` : ""}
+    <div class="line">${button("aikey", p.id, p.ai ? q.sure === "ai" ? "Yes, replace the key" : "New AI key" : "Make an AI key", 'class="act quiet"')}${p.ai ? button("aioff", p.id, "Turn off the AI", 'class="act quiet"') : ""}</div>`;
+}
+box.addEventListener("close", () => {
+  if (box.open) return; // another box may already have opened
+  SEE.sheet = null;
+  // Editing replaces the page, including the button that opened the box.
+  if (box.querySelector(".tileEditor")) page.querySelector('[data-k="sheet:tiles"]')?.focus();
+});
 box.addEventListener("click", e => { if (e.target === box) shut(); });
 function shut() { SEE.sheet = null; box.close(); }
 
@@ -260,6 +487,7 @@ async function go(body) { busy++; try { return await ask("api/do", body); } catc
 async function start() { const v = location.hash.slice(1); SEE.view = VIEW[v] ? v : "home"; await look(); extra(); }
 
 const ACT = {
+  tileShow: id => editTiles(id, 0), tileUp: id => editTiles(id, -1), tileDown: id => editTiles(id, 1), tileReset: () => editTiles("", 0),
   view(v) { document.activeElement?.blur(); SEE.gate = SEE.sure = null; SEE.view = v; history.replaceState(null, "", "#" + v); scrollTo(0, 0); draw(); extra(); }, room(v) { SEE.sheet = {kind: "room", id: v}; draw(); }, sheet(v) { SEE.gate = SEE.sure = null; SEE.sheet = {kind: v}; draw(); }, person(v) { SEE.sheet = {kind: "person", id: v}; draw(); }, close() { shut(); },
   floor(v) { SEE.floor = v; draw(); }, layer(v) { SEE.layer = v; draw(); }, way() { signIn.key = !signIn.key; signIn.draw(); },
   async demo(v) { await ask("api/sign-in", {demo: v}); await start(); }, async out() { await ask("api/sign-out", {}); location.hash = ""; SEE.S = SEE.acts = SEE.folk = SEE.curves = SEE.sheet = null; signIn(); },
@@ -279,6 +507,9 @@ const ACT = {
   tick(v) { const [l, id] = v.split(","); return go({do: "board", list: l, act: "tick", id, done: !SEE.S.board[l].find(t => t.id === id).done}); }, drop(v) { const [l, id] = v.split(","); return go({do: "board", list: l, act: "remove", id}); },
   async give(v) { const [k, x] = v.split(","), p = SEE.folk.people.find(p => p.id === SEE.sheet.id), l = p[k].includes(x) ? p[k].filter(q => q !== x) : [...p[k], x]; await go({do: "person", act: "access", id: p.id, rooms: p.rooms, rights: p.rights, [k]: l}); await people(); },
   async newkey(v) { if (SEE.sheet.sure !== "key") { SEE.sheet.sure = "key"; return sheet(); } const d = await go({do: "person", act: "key", id: v}); SEE.sheet = {...SEE.sheet, sure: null, key: d?.key}; await people(); },
+  aimay(v) { const m = SEE.sheet.may; SEE.sheet.may = m.includes(v) ? m.filter(k => k !== v && !(v === "change" && k === "doors")) : [...m, v, ...(v === "doors" && !m.includes("change") ? ["change"] : [])]; SEE.sheet.ai = null; sheet(); },
+  async aikey(v) { if (SEE.folk.people.find(p => p.id === v).ai && SEE.sheet.sure !== "ai") { SEE.sheet.sure = "ai"; return sheet(); } const d = await go({do: "person", act: "ai", id: v, may: SEE.sheet.may}); SEE.sheet = {...SEE.sheet, sure: null, ai: d?.key}; await people(); },
+  async aioff(v) { await go({do: "person", act: "ai_off", id: v}); SEE.sheet = {...SEE.sheet, sure: null, ai: null, may: null}; await people(); },
   async remove(v) { if (SEE.sheet.sure !== "remove") { SEE.sheet.sure = "remove"; return sheet(); } await go({do: "person", act: "remove", id: v}); shut(); await people(); }
 };
 document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b || b.disabled || b.dataset.a === "bri") return; Promise.resolve(ACT[b.dataset.a](b.dataset.v)).catch(x => say(x.message)); });

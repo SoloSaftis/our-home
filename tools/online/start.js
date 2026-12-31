@@ -1,4 +1,5 @@
 "use strict"; // The demo on a web page: the home's program runs in this browser, in a worker. Nothing is asked of any server but for the page's own files.
+window.INSIDE = true; // no program outside this page, so no AI can reach it
 (() => {
   const w = new Worker("worker.js", {type: "module"}), wait = new Map(), far = window.fetch.bind(window); let n = 0;
   const box = document.createElement("div"); box.id = "loading"; box.setAttribute("role", "status"); box.innerHTML = "<b>Opening Willow House</b><span>The first time takes a little while</span>"; document.body.append(box);

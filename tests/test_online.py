@@ -13,10 +13,12 @@ import online
 ask = lambda path, body=None: online.answer("POST" if body else "GET", path, json.dumps(body) if body else "", "application/json" if body else "", "1" if body else "")
 out = [ask("/api/state")[0]]
 start = json.loads(ask("/api/start")[1])
-for p in start["demo"]:
+for seat, p in enumerate(start["demo"]):
     out.append(ask("/api/sign-in", {"demo": p["id"]})[0])
     out.append([ask(a)[0] for a in ("/api/state", "/api/curves")])
-    lamp = next(iter(json.loads(ask("/api/state")[1])["lights"]))
+    state = json.loads(ask("/api/state")[1])
+    assert state["me"]["seat"] == seat
+    lamp = next(iter(state["lights"]))
     out.append(ask("/api/do", {"do": "light", "id": lamp, "on": True})[0])
 online.look()
 print(json.dumps([len(start["demo"]), out]))

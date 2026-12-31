@@ -12,6 +12,8 @@ You are helping a person who may not be a programmer. Use plain words. Do one st
 4. Locks and the alarm come last, are off until the person asks for them, and are tried only while the person stands at the door.
 5. Say what you have not tested.
 
+To look at the home and help with it day by day, an AI gets a key of its own from the owner: see `docs/AI.md`. The person makes it on the page. It is a key too, so rule 2 counts.
+
 ## Part 1: the demo, and a drawing of the person's own home
 
 1. **Is Python there?** Run `python3 --version`.

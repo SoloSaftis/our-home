@@ -11,7 +11,7 @@ Press a name. **Robin** and **Kim** are the parents, **Nora**, **Theo** and **Iv
 
 ## Home
 
-At the top: the weather, doors, alarm, electricity, garage, sun roof, car, and a button that turns off all the lights. Then the family board.
+At the top are the tiles: the weather, lights, heating, electricity, doors, alarm, the car, machines, music, tasks and more. Each shows how things are now, and opens its page. **Choose tiles** below them decides which you see and in what order. Each person chooses for themselves.
 
 Below are the rooms, floor by floor. Press a name to open the room. The switch turns all lamps in the room on or off. An orange temperature means that the heater is working. A small dot means that somebody is in the room.
 

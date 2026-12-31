@@ -12,6 +12,8 @@ A real home, through Home Assistant. Do them in this order. Everything is kept i
   python3 -m ourhome compare                    looks for every name of my/home.json in Home Assistant. Changes nothing
   python3 -m ourhome owner                      your own name and password for the page
   python3 -m ourhome run [port] [--name NAME]   the page, for this computer. NAME: see docs/REAL-HOME.md
+
+  python3 -m ourhome mcp [address]              for an AI program that starts its helpers itself: see docs/AI.md
 """
 import errno
 import getpass
@@ -198,6 +200,11 @@ def main(args):
                 run(serve(app, port, shown), port)
         elif what == "run":
             real(args[1:])
+        elif what == "mcp" and len(args) < 3:
+            from .mcpline import line
+            if not (key := os.environ.get("OUR_HOME_AI_KEY", "").strip()):
+                sys.exit("Put the AI key in OUR_HOME_AI_KEY. The owner makes one under People. See docs/AI.md")
+            line(args[1] if len(args) > 1 else "http://127.0.0.1:47880/mcp", key)
         elif what == "names" and len(args) < 3:
             names(args[1] if len(args) > 1 else None)
         elif what in ("connect", "draft", "compare", "owner") and len(args) == 1:

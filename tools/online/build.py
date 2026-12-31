@@ -28,7 +28,7 @@ with (out / "app.css").open("a") as f:
     f.write("\n#loading{position:fixed;inset:0;z-index:99;display:grid;place-content:center;gap:8px;text-align:center;background:#1c1b1a;color:#fff;font-size:20px}#loading span{font-size:15px;opacity:.75}\n")
 with zipfile.ZipFile(out / "program.zip", "w", zipfile.ZIP_DEFLATED) as z:
     for f in sorted((root / "ourhome").glob("*.py")):
-        if f.name != "__main__.py":
+        if f.name not in ("__main__.py", "mcpline.py"):
             z.write(f, f"ourhome/{f.name}")
     z.write(root / "home.json", "home.json")
     z.write(here / "online.py", "online.py")

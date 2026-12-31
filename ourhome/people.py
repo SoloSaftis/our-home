@@ -41,7 +41,7 @@ class People:
         except ValueError:
             rows = None
         good = lambda p: (isinstance(p, dict) and isinstance(p.get("name"), str) and type(p.get("owner")) is bool and all(isinstance(p.get(k), list) for k in ("rooms", "rights"))
-                          and isinstance(p.get("user", ""), str) and all(isinstance(p.get(k, {}), dict) for k in ("password", "key")))
+                          and isinstance(p.get("user", ""), str) and all(isinstance(p.get(k, {}), dict) for k in ("password", "key", "ai")))
         if not isinstance(rows, dict) or not all(map(good, rows.values())):
             raise No(500, f"{self.path} cannot be read. Put back a copy of it, or move it away and run: python3 -m ourhome owner")
         self.all = rows
@@ -153,10 +153,34 @@ class People:
                 raise No(400, "The owner signs in with a password")
             secret = "-".join(secrets.token_hex(2) for _ in range(6))
             p["key"] = self.secret(secret)
-            p.pop("user", None), p.pop("password", None)
+            p.pop("user", None), p.pop("password", None), p.pop("ai", None)
             self.sign_out_all(who)
             self.save()
             return f"{who}-{secret}"
+
+    def ai_key(self, who, change=False, doors=False, pictures=False):
+        """For an AI that acts for this person. Shown this one time, and the one before stops. Kept only as a one-way check: it is too long to guess."""
+        level = dict(change=change, doors=doors, pictures=pictures)
+        if not all(type(v) is bool for v in level.values()) or doors and not change:
+            raise No(400, "Choose what the AI may do. Doors and alarm need changes too")
+        with self.mu:
+            p, secret = self.person(who), secrets.token_urlsafe(32)
+            p["ai"] = dict(level, hash=hashlib.sha256(secret.encode()).hexdigest())
+            self.save()
+            return f"ai-{who}-{secret}"
+
+    def ai_off(self, who):
+        with self.mu:
+            self.person(who).pop("ai", None)
+            self.save()
+
+    def ai(self, key):
+        """Who this AI acts for, and what it may do."""
+        m = re.fullmatch(r"ai-([0-9a-f]{8})-([A-Za-z0-9_-]{43})", key or "")
+        a = self.all.get(m[1], {}).get("ai") if m else None
+        if not a or not hmac.compare_digest(hashlib.sha256(m[2].encode()).hexdigest(), str(a.get("hash"))):
+            return None
+        return m[1], {k: a.get(k) is True for k in ("change", "doors", "pictures")}
 
     def access(self, who, rooms, rights):
         if not isinstance(rooms, list) or not isinstance(rights, list) or not all(r in self.home.rooms for r in rooms) or not all(r in RIGHTS for r in rights):

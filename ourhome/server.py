@@ -10,12 +10,14 @@ import traceback
 from collections import deque
 from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from itertools import islice
 from pathlib import Path
 
-from .demo import DAY
+from .demo import DAY, STEP
 from .heatplan import Plans, limits
 from .home import RIGHTS, TIME
 from .machines import DAYS, LEVELS, Cannot
+from .mcp import Mcp
 from .media import LIBRARY
 from .media import Wrong as NoMusic
 from .people import No
@@ -132,6 +134,12 @@ class App:
 
     def event(self, room, text, kind):
         self.events.append({"t": self.clock(), "room": room, "text": text, "kind": kind})
+
+    def by_ai(self, who, what, fields):
+        """Written down for the person it acts for and for the owner. Nobody else sees it."""
+        with self.mu:
+            said = ", ".join(f"{k} {v}" for k, v in fields.items() if k != "sure" and isinstance(v, (str, int, float)))[:120]
+            self.events.append({"t": self.clock(), "room": None, "kind": "ai", "who": who, "text": f"AI for {self.people.person(who)['name']}: {what.lower()}" + (f" ({said})" if said else "")})
 
     # ---- what one person sees
     def plan(self, who):
@@ -333,7 +341,9 @@ class App:
             return [round(rows[h].get(key, 0) / 3.6e6, 3) if h in rows else None for h in range(24)]
 
         price, sell = e.get("price"), e.get("sell", 0)
-        out = dict(now=self.value(e["power"], 0, 100000), today=round(total("power"), 2), hours=hours("power"),
+        # Three hours for the front page, without asking for every room's curves.
+        recent = [q["power"] for q in islice(reversed(self.points), 3 * 3600 // STEP + 1)]
+        out = dict(now=self.value(e["power"], 0, 100000), recent=recent[::-1], today=round(total("power"), 2), hours=hours("power"),
                    price=price, currency=e.get("currency", ""),
                    cost=round(total("bought" if "grid" in e or "solar" in e else "power") * price - total("sold") * sell, 2) if price is not None else None,
                    machines=[dict(name=m["name"], now=self.value(m["power"], 0, 30000), today=round(total(m["power"]), 2))
@@ -390,11 +400,11 @@ class App:
             raise No(403, "Not allowed")
         mine = set(self.people.rooms(who))
         with self.mu:
-            return [e for e in sorted(reversed(self.events), key=lambda e: -e["t"]) if (e["room"] in mine or e["room"] is None) and (e["kind"] not in RIGHTS or self.people.may(who, e["kind"]))][:100]
+            return [e for e in sorted(reversed(self.events), key=lambda e: -e["t"]) if (e["room"] in mine or e["room"] is None) and (e["kind"] != "ai" or e["who"] == who or self.people.person(who)["owner"]) and (e["kind"] not in RIGHTS or self.people.may(who, e["kind"]))][:100]
 
     def list_people(self, who):
         self.owner(who)
-        return {"people": [{"id": i, "name": p["name"], "owner": p["owner"], "rooms": self.people.rooms(i), "rights": p["rights"], "user": p.get("user"), "key": "key" in p} for i, p in self.people.all.items()], "rights": RIGHTS}
+        return {"people": [{"id": i, "name": p["name"], "owner": p["owner"], "rooms": self.people.rooms(i), "rights": p["rights"], "user": p.get("user"), "key": "key" in p, "ai": {k: v for k, v in p["ai"].items() if k != "hash"} if "ai" in p else None} for i, p in self.people.all.items()], "rights": RIGHTS}
 
     # ---- what one person does
     def owner(self, who):
@@ -839,13 +849,17 @@ class App:
             raise No(400, "That cannot be done")
         self.house.call(mode, self.home.alarm["entity"])
 
-    def person(self, who, act, id=None, name=None, rooms=None, rights=None, user=None, password=None):
+    def person(self, who, act, id=None, name=None, rooms=None, rights=None, user=None, password=None, may=None):
         self.owner(who)
         P = self.people
         if act == "add": return {"id": P.add(name)}
         if act == "access": P.access(id, rooms, rights)
         elif act == "password": P.password(id, user, password)
         elif act == "key": return {"key": P.new_key(id)}
+        elif act == "ai":
+            if not isinstance(may, list) or not all(m in ("change", "doors", "pictures") for m in may): raise No(400, "That cannot be done")
+            return {"key": P.ai_key(id, **{m: True for m in may})}
+        elif act == "ai_off": P.ai_off(id)
         elif act == "remove": P.remove(id)
         else: raise No(400, "That cannot be done")
 
@@ -899,6 +913,9 @@ def handler(app, hosts, demo_people=(), secure=()):
         live = Live(app.house.watch)
 
     cookies = "ourhome" if app.real else "ourhomedemo"
+    # The public demo gives its people fresh account numbers on every restart.
+    seats = {who: n for n, (who, _, _) in enumerate(demo_people)}
+    robot = Mcp(app)
 
     class Page(BaseHTTPRequestHandler):
         server_version, sys_version, protocol_version = "OurHome", "", "HTTP/1.1"
@@ -906,7 +923,7 @@ def handler(app, hosts, demo_people=(), secure=()):
 
         def log_message(self, *a): pass
 
-        def send(self, code, data, kind="application/json; charset=utf-8", cookie=None, sign=None):
+        def send(self, code, data, kind="application/json; charset=utf-8", cookie=None, sign=None, bearer=False):
             body = data if isinstance(data, bytes) else json.dumps(data).encode()
             self.send_response(code)
             for k, v in {"Content-Type": kind, "Content-Length": str(len(body)), "Cache-Control": "no-cache" if sign else "no-store", **({"ETag": sign} if sign else {}), "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
@@ -915,6 +932,8 @@ def handler(app, hosts, demo_people=(), secure=()):
             if self.unread:  # what is left on this line must never be taken for a new question
                 self.close_connection = True
                 self.send_header("Connection", "close")
+            if bearer:
+                self.send_header("WWW-Authenticate", "Bearer")
             if cookie is not None:
                 self.send_header("Set-Cookie", f"{cookies}={cookie}; Path=/; HttpOnly; SameSite=Strict{'; Secure' if bare(self.headers.get('Host', '')) in secure else ''}; Max-Age={30 * DAY if cookie else 0}")
             self.end_headers()
@@ -942,8 +961,36 @@ def handler(app, hosts, demo_people=(), secure=()):
                 traceback.print_exc()
                 self.send(500, {"error": "Something went wrong"})
 
-        def do_GET(self): self.answer(self.get)
-        def do_POST(self): self.answer(self.post)
+        def mcp(self):
+            """An AI with a key of its own. No cookie is read here, and no web page may ask."""
+            if self.headers.get("Origin"):
+                raise No(403, "Not for web pages")
+            key = app.people.ai(re.sub(r"^Bearer +", "", self.headers.get("Authorization", ""), flags=re.I).strip())
+            if not key:
+                self.close_connection = True
+                return self.send(401, {"error": "This AI key is not known. The owner makes one under People"}, bearer=True)
+            if self.command != "POST":
+                return self.send(405, {"error": "Only POST"})
+            n = int(self.headers.get("Content-Length") or 0)
+            if n > 60000:
+                raise No(413, "Too much")
+            if (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
+                raise No(415, "Send application/json")
+            raw = self.rfile.read(n)
+            self.unread = False
+            try:
+                m = json.loads(raw)
+            except (ValueError, RecursionError):
+                return self.send(400, {"jsonrpc": "2.0", "error": {"code": -32700, "message": "That cannot be read"}})
+            code, out = robot.answer(key, m, self.headers)
+            self.send(code, b"" if out is None else out)
+
+        def do_DELETE(self): self.answer(self.mcp if self.path == "/mcp" else self.nothing)
+
+        def nothing(self): raise No(404, "There is nothing here")
+
+        def do_GET(self): self.answer(self.mcp if self.path == "/mcp" else self.get)
+        def do_POST(self): self.answer(self.mcp if self.path == "/mcp" else self.post)
 
         def get(self):
             path = self.path.split("?")[0]
@@ -973,7 +1020,10 @@ def handler(app, hosts, demo_people=(), secure=()):
             work = {"/api/state": app.state, "/api/curves": app.curves, "/api/activity": app.activity, "/api/people": app.list_people, "/api/library": app.library}.get(path)
             if not work:
                 raise No(404, "There is nothing here")
-            self.send(200, work(who))
+            data = work(who)
+            if path == "/api/state":
+                data["me"]["seat"] = seats.get(who, who)
+            self.send(200, data)
 
         def post(self):
             n = int(self.headers.get("Content-Length") or 0)
