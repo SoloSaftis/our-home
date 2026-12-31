@@ -186,7 +186,7 @@ class Plans:
         """A plan belongs to the home. It goes on when the person who made it has moved out, so that no heater is left where it was."""
         return bool(self.app.home.allow["change"]) and p["entity"] not in self.shared
 
-    def edit(self, who, rooms, act, days=None, clear=False, away=None, until=None):
+    def edit(self, who, rooms, act, days=None, clear=False, away=None, until=None, was=None):
         app, now = self.app, self.app.clock()
         app.change(who, "heating")
         mine, rows = app.people.rooms(who), self.rows.copy()
@@ -203,7 +203,10 @@ class Plans:
             if act == "start":
                 if not p.get("on") and clear is not True:
                     raise No(409, "First check that no other schedule runs this heater")
-                p = dict(week=week(days, h), on=True, rate=p.get("rate", 30), entity=h["entity"])
+                if was is not None and p.get("week") not in (None, was):
+                    raise No(409, "The plan was changed somewhere else meanwhile. Look again")
+                kept = {k: p[k] for k in ("away", "until") if p.get("on") and p.get("until", 0) > now}  # a changed point does not end Away
+                p = dict(week=week(days, h), on=True, rate=p.get("rate", 30), entity=h["entity"], **kept)
             elif act == "stop":
                 if not p: continue
                 p = dict(week=p["week"], on=False, rate=p["rate"], entity=h["entity"])

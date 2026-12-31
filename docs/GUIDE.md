@@ -96,7 +96,15 @@ With **Temperature**, blue rooms are cool and orange rooms are warm.
 
 ## Heating
 
-One card for each room: the temperature now, the last 24 hours, and the wanted temperature. Press − or + to change it by half a degree. Each room has its own lowest and highest limit.
+One card for each room: the temperature now, the last 24 hours, and the weekly plan as a graph. The blue line is how warm it has been today.
+
+- **Change a time or a temperature:** press a point. A small box opens for just that point. You can also drag the point.
+- **Add a point:** press an empty place on the graph. A day can have 12.
+- **Take one away:** press it, then **Remove**.
+- **Weekdays and weekend** have a graph each. The arrow at the bottom of the card opens the room's readings, and there you can choose **Each day by itself**, set Away, or give several rooms the same week.
+- **Only for now:** press the wanted temperature. It lasts until the next point.
+
+A plan is off until you press **Start** in the box of the first point. Each room has its own lowest and highest limit.
 
 ![Heating, on a computer](pictures/heating-pc.webp)
 ![Heating, on a phone](pictures/heating-ph.webp)

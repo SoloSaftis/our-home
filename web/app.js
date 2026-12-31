@@ -322,7 +322,7 @@ const VIEW = {
   },
   heat() {
     const S = SEE.S, all = rooms().filter(r => r.heating), may = right("heating") && S.allow.change;
-    return head("Heating") + warn() + `<div class="cards c${[4, 3, 5, 2].find(c => all.length % c === 0) || 3}">${all.map(r => `<section class="card heat"><h2>${esc(r.name)}</h2><small class="soft">${esc(r.floor)}</small><div class="now"><b class="${r.warming ? "warm" : ""}">${deg(r.temp)}</b><span>${heater(r)}</span></div>${curve(r)}<div class="want"><span>Wanted</span>${may ? button("heat", r.id + "," + -.5, "−", `aria-label="Colder, ${esc(r.name)}" ${r.want == null || r.want <= r.heating.min ? "disabled" : ""}`) : ""}<b>${deg(r.want)}</b>${may ? button("heat", r.id + "," + .5, "+", `aria-label="Warmer, ${esc(r.name)}" ${r.want == null || r.want >= r.heating.max ? "disabled" : ""}`) : ""}</div>${heatPlan(r, may)}</section>`).join("")}</div>`;
+    return head("Heating") + warn() + `<div class="cards c${[4, 3, 5, 2].find(c => all.length % c === 0) || 3}">${all.map(r => `<section class="card heat"><h2>${esc(r.name)}</h2><small class="soft">${esc(r.floor)}</small><div class="now"><b class="${r.warming ? "warm" : ""}">${deg(r.temp)}</b><span>${heater(r)}</span></div>${curve(r)}${heatPlan(r, may)}</section>`).join("")}</div>`;
   },
   live() {
     const S = SEE.S; if (!LIVE.works) return head("Live") + "<p>This browser cannot draw in three dimensions. The floor plan shows the same rooms.</p>";
@@ -449,14 +449,15 @@ box.addEventListener("close", () => {
 box.addEventListener("click", e => { if (e.target === box) shut(); });
 function shut() { SEE.sheet = null; box.close(); }
 
+let bend = false; // a point of a heating plan is being dragged: the page rests
 let typed = 0; for (const k of ["input", "focusin"]) document.addEventListener(k, () => { typed = performance.now(); });
 // Somebody who writes keeps their text for two minutes. Never while there is something they must see.
-const writing = () => page.querySelector("form :focus, input:focus") && performance.now() - typed < 120000 && !SEE.lost && SEE.S.contact !== false && SEE.S.alarm !== "triggered";
+const writing = () => page.querySelector("form :focus, input:focus, .planPop select:focus") && performance.now() - typed < 120000 && !SEE.lost && SEE.S.contact !== false && SEE.S.alarm !== "triggered";
 function draw() {
   const S = SEE.S; if (!S) return; document.body.className = "in"; document.title = S.home; if (!VIEW[SEE.view]) SEE.view = "home";
   const pages = PAGES(), more = [...pages.slice(4).map(p => p[0]), "acts", "folk"];
   put($("#nav"), [...pages, ["more", "More"]].map(([k, n], i) => button("view", k, icon(k) + `<span>${n}</span>`, `${SEE.view === k ? 'aria-current="page"' : k === "more" && more.includes(SEE.view) ? 'data-in="1"' : ""} class="${i > 3 && k !== "more" ? "wide" : ""}${["security", "heat", "board", "shows"].includes(k) && pages[i - 1] && !(k === "board" && pages[i - 1][0] === "shows") ? " gap" : ""}"`)).join(""));
-  if (!writing() && !pad) put(page, `<div class="view ${SEE.view}">${S.floors.length ? VIEW[SEE.view]() : SEE.view === "more" ? VIEW.more() : head("Welcome, " + esc(S.me.name)) + "<p>The owner has not given you any rooms yet.</p>"}</div>`);
+  if (!writing() && !pad && !bend) put(page, `<div class="view ${SEE.view}">${S.floors.length ? VIEW[SEE.view]() : SEE.view === "more" ? VIEW.more() : head("Welcome, " + esc(S.me.name)) + "<p>The owner has not given you any rooms yet.</p>"}</div>`);
   stage(); if (!drag) sheet(); for (const f of HOOKS) f();
 }
 const inner = S => S.floors.filter(f => !f.outside), whole = S => S.floors.every(f => f.yard); // somebody with only some rooms sees their floors opened, not a house with holes

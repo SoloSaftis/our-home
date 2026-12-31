@@ -127,6 +127,18 @@ class Heating(Base):
         self.tick()
         self.sent(21, 17, 21)
 
+    def test_a_changed_point_keeps_away_and_never_hides_a_newer_change(self):
+        self.begin()
+        self.do(**START)
+        self.tick()
+        self.do(do="heatplan", act="away", rooms=["lounge"], away=16, until="2026-01-05T12:00")
+        until = self.plan()["until"]
+        new = [[["05:00", 20], ["22:00", 17]]] * 7
+        self.do(**{**START, "days": new, "clear": False, "was": WEEK})
+        self.assertEqual((self.plan()["week"], self.plan()["until"], self.plan()["away"]), (new, until, 16))
+        self.no(409, **{**START, "clear": False, "was": WEEK})
+        self.assertEqual(self.plan()["week"], new)
+
     def test_away_window_and_return(self):
         def window(d):
             d["floors"][0]["rooms"][1]["openings"] = [dict(id="window", name="Window", entity="binary_sensor.window")]
