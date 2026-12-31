@@ -66,6 +66,8 @@ def mistakes(h):
     for f in h["floors"]:
         fw = f"Floor {f.get('name', '?')}"
         new_id(f.get("id"), fw)
+        if not isinstance(f.get("name"), str) or not f["name"].strip():
+            out.append(f"Floor {f.get('id', '?')}: no name")
         outside = f.get("outside", False)
         if not isinstance(outside, bool):
             out.append(f"{fw}: outside must be true or false")
@@ -127,7 +129,7 @@ def mistakes(h):
                 entity(q.get("entity"), "heating", f"{w}, heating")
                 lo, hi = q.get("min", 15), q.get("max", 25)
                 if not (number(lo) and number(hi) and 5 <= lo < hi <= 30):
-                    out.append(f"{w}, heating: min and max must be between 5 and 30")
+                    out.append(f"{w}, heating: min and max must be between 5 and 30 °C. The file is always in Celsius")
                 if not point(q.get("at")):
                     out.append(f"{w}, heating: 'at' needs two numbers")
             for k in ("temperature", "humidity", "presence"):
@@ -136,6 +138,8 @@ def mistakes(h):
             for o in r.get("openings", []):
                 new_id(o.get("id"), f"{w}, {o.get('name', '?')}")
                 entity(o.get("entity"), "opening", f"{w}, {o.get('name', '?')}")
+                if not isinstance(o.get("name"), str) or not o["name"].strip():
+                    out.append(f"{w}: an opening has no name")
             for q in r.get("furniture", []):
                 if not isinstance(q, dict) or not isinstance(q.get("kind"), str) or q.get("kind") not in FURNITURE or not point(q.get("at")) or not point(q.get("size")) or min(q["size"]) <= 0:
                     out.append(f"{w}: furniture needs a known kind, 'at' and 'size'. Known: {', '.join(sorted(FURNITURE))}")
@@ -159,6 +163,8 @@ def mistakes(h):
         w = f"Lock {k.get('name', '?')}"
         new_id(k.get("id"), w)
         entity(k.get("entity"), "lock", w)
+        if not isinstance(k.get("name"), str) or not k["name"].strip():
+            out.append(f"{w}: no name")
         if k.get("room") not in rooms:
             out.append(f"{w}: the room {k.get('room')!r} does not exist")
     if h.get("alarm"):
@@ -178,6 +184,12 @@ def mistakes(h):
             entity(m.get("power"), "power", f"Machine {m.get('name', '?')}")
             if m.get("room") not in rooms:
                 out.append(f"Machine {m.get('name', '?')}: the room {m.get('room')!r} does not exist")
+
+    def maybe(item, where, *keys):
+        """What a real home may not have. The readings of the demo are made up for it."""
+        for key in keys:
+            if isinstance(item, dict) and key in item:
+                entity(item[key], key, f"{where}, {key}")
 
     def fields(item, where, keys, device=False):
         if not isinstance(item, dict):
@@ -200,21 +212,20 @@ def mistakes(h):
     for key in ("weather", "garage_door", "sun_roof"):
         if key in h:
             fields(h[key], key, ["entity"], key != "weather")
-    if "sun_roof" in h and isinstance(h["sun_roof"], dict):
-        entity(h["sun_roof"].get("auto"), "auto", "sun_roof, auto")
+    maybe(h.get("sun_roof"), "sun_roof", "auto")
     if "car" in h:
-        fields(h["car"], "car", ("plugged", "battery", "power", "mode", "limit", "ready"), True)
+        fields(h["car"], "car", ("plugged", "battery", "power", "mode"), True)
+        maybe(h["car"], "car", "limit", "ready")
         amount(h["car"], "watts", 1, 100000, True)
         amount(h["car"], "size_kwh", .1, 1000)
     def looks(item, where):
         """A camera hangs somewhere, and looks somewhere."""
         if not isinstance(item, dict):
             return
-        if not point(item.get("at")):
+        if "at" in item and not point(item["at"]):
             out.append(f"{where}: 'at' needs two numbers")
         for key, low, high in (("height", .3, 8), ("turn", 0, 360), ("tilt", -90, 30), ("fov", 30, 120)):
-            v = item.get(key)
-            if not number(v) or not low <= v <= high:
+            if key in item and not (number(item[key]) and low <= item[key] <= high):
                 out.append(f"{where}: {key} must be a number between {low} and {high}")
 
     lists = {k: h.get(k, []) for k in ("doorbells", "cameras", "media")}
@@ -224,17 +235,18 @@ def mistakes(h):
             continue
         for row in rows:
             name = f"{key}, {row.get('name', '?') if isinstance(row, dict) else '?'}"
-            fields(row, name, {"cameras": ("camera", "private"), "doorbells": ("bell", "camera"), "media": ("media",)}[key], True)
+            fields(row, name, {"cameras": ("camera",), "doorbells": ("bell", "camera"), "media": ("media",)}[key], True)
             if not isinstance(row, dict):
                 continue
             if key == "media":
                 if row.get("kind") not in ("speaker", "shelf", "ceiling", "garden", "tv", "projector"):
                     out.append(f"{name}: kind must be speaker, shelf, ceiling, garden, tv or projector")
                 places = row.get("at")
-                if not isinstance(places, list) or not places or not all(isinstance(q, list) and len(q) == 4 and all(map(number, q)) for q in places):
+                if "at" in row and (not isinstance(places, list) or not places or not all(isinstance(q, list) and len(q) == 4 and all(map(number, q)) for q in places)):
                     out.append(f"{name}: 'at' needs places, each with x, y, height and turn")
                 continue
             looks(row, name)
+            maybe(row, name, "private")
             if key == "cameras":
                 if type(row.get("only_away", False)) is not bool:
                     out.append(f"{name}: only_away must be true or false")
@@ -243,16 +255,17 @@ def mistakes(h):
                 if not isinstance(row.get("sees", []), list) or not all(q in ids for q in row.get("sees", [])):
                     out.append(f"{name}: sees needs the ids of doorbells")
             else:
-                if not isinstance(row.get("way"), list) or len(row["way"]) < 2 or not all(map(point, row["way"])):
+                if "way" in row and (not isinstance(row["way"], list) or len(row["way"]) < 2 or not all(map(point, row["way"]))):
                     out.append(f"{name}: way needs at least two places on the plot, the last one in front of the bell")
                 if row.get("lamp") is not None and row["lamp"] not in ids:
                     out.append(f"{name}: the lamp {row['lamp']!r} does not exist")
                 if row.get("opens") is not None and row["opens"] not in ids and row["opens"] != "gate":
                     out.append(f"{name}: opens must be a lock or the gate")
     if "gate" in h:
-        fields(h["gate"], "gate", ("gate", "safety"), True)
+        fields(h["gate"], "gate", ("gate",), True)
+        maybe(h["gate"], "gate", "safety")
         g = h["gate"] if isinstance(h["gate"], dict) else {}
-        if not isinstance(g.get("leaves"), list) or len(g["leaves"]) != 2 or not all(map(point, g["leaves"])):
+        if "leaves" in g and (not isinstance(g["leaves"], list) or len(g["leaves"]) != 2 or not all(map(point, g["leaves"]))):
             out.append("gate: leaves needs two places, one hinge on each side")
         bells = [b.get("id") for b in lists["doorbells"] if isinstance(b, dict)] if isinstance(lists["doorbells"], list) else []
         if any(k in g and g[k] not in bells for k in ("bell", "door_bell")):
@@ -262,14 +275,16 @@ def mistakes(h):
         amount(h["pool"], "heat_watts", 100, 20000, True)
         amount(h["pool"], "pump_watts", 10, 5000, True)
         amount(h["pool"], "m3", 1, 1000)
-    for key, keys in (("mower", ("mower", "battery")), ("vacuum", ("vacuum", "battery", "bin"))):
+    for key, keys in (("mower", ("battery",)), ("vacuum", ("battery", "bin"))):
         if key in h:
-            fields(h[key], key, keys, True)
+            fields(h[key], key, (key,), True)
+            maybe(h[key], key, *keys)
             dock = h[key].get("dock") if isinstance(h[key], dict) else None
-            if not isinstance(dock, list) or len(dock) != 3 or not all(map(number, dock)):
+            if isinstance(h[key], dict) and "dock" in h[key] and (not isinstance(dock, list) or len(dock) != 3 or not all(map(number, dock))):
                 out.append(f"{key}: dock needs x, y and the way it faces in degrees")
     if "ventilation" in h:
-        fields(h["ventilation"], "ventilation", ("fan", "filter"), True)
+        fields(h["ventilation"], "ventilation", ("fan",), True)
+        maybe(h["ventilation"], "ventilation", "filter")
         amount(h["ventilation"], "watts", 1, 5000, True)
     for key, keys in (("blinds", ("blind",)), ("safety", ("sensor",)), ("air", ("co2",))):
         rows = h.get(key, [])
@@ -282,12 +297,31 @@ def mistakes(h):
                 out.append("air: the room does not exist")
             if key == "safety" and isinstance(row, dict) and row.get("kind") not in ("water", "smoke"):
                 out.append("safety: kind must be water or smoke")
+    def timed(z):
+        """A zone that can be started in a real home has something in Home Assistant that closes it."""
+        if not isinstance(z, dict) or not {"limit", "script", "automation"} & z.keys():
+            return
+        who = f"watering, {z.get('name', '?')}"
+        if z.get("limit") not in ("script", "rainmachine"):
+            out.append(f"{who}: limit must be script or rainmachine")
+        for key in ("automation", *(["script"] if z.get("limit") == "script" else [])):
+            if not isinstance(z.get(key), str) or not re.fullmatch(key + r"\.[a-z0-9_]+", z[key]):
+                out.append(f"{who}: {key} must be the name of its own {key}. See docs/WATERING.md")
+        if type(z.get("minutes")) is int and z["minutes"] > 60:
+            out.append(f"{who}: a zone that can be started may run for 60 minutes at most")
+
+    if type(h.get("watering_one", True)) is not bool:
+        out.append("watering_one must be true or false")
     if not isinstance(h.get("watering", []), list):
         out.append("watering must be a list of zones")
     else:
         for zone in h.get("watering", []):
-            fields(zone, "watering", ("valve", "moisture"), True)
+            fields(zone, "watering", ("valve",), True)
+            maybe(zone, "watering", "moisture")
             amount(zone, "minutes", 1, 1440, True)
+            timed(zone)
+    if any(isinstance(b, dict) and type(b.get("sure", True)) is not bool for b in h.get("blinds", []) if isinstance(h.get("blinds", []), list)):
+        out.append("blinds: sure must be true or false")
     if "solar" in e:
         fields(e["solar"], "solar", ["power"])
         amount(e["solar"], "peak", 1, 100000)
@@ -296,9 +330,14 @@ def mistakes(h):
     if "sell" in e:
         amount(e, "sell", 0, 100000)
     if "board" in h:
-        fields(h["board"], "board", ("tasks", "shopping", "dates"))
+        fields(h["board"], "board", ())
+        maybe(h["board"], "board", "tasks", "shopping", "dates")
     board = h.get("demo_board", {})
-    names = [p.get("name") for p in h.get("demo_people", [])]
+    people = h.get("demo_people", [])
+    if not isinstance(people, list) or not all(isinstance(p, dict) and isinstance(p.get("name"), str) and p["name"].strip() for p in people):
+        out.append("demo_people: each person needs a name")
+        people = []
+    names = [p["name"] for p in people]
     if not isinstance(board, dict):
         out.append("demo_board needs lists of tasks, shopping or dates")
     else:
@@ -322,9 +361,49 @@ def mistakes(h):
                 if not valid or not isinstance(text, str) or not text.strip() or len(text) > 80:
                     out.append(f"demo_board {key}: check the text (1 to 80 characters), person, whole days and time (HH:MM)")
     for k, v in (h.get("allow") or {}).items():
-        if k not in ("change", "locks", "alarm") or not isinstance(v, bool):
-            out.append("allow: only change, locks and alarm, each true or false")
+        if k not in ("change", "locks", "alarm", "automations") or not isinstance(v, bool):
+            out.append("allow: only change, locks, alarm and automations, each true or false")
     return out
+
+
+def placed(h):
+    """Cameras and gates that nobody has placed yet hang in the middle of their room, until somebody does."""
+    shapes = {r["id"]: r["shape"] for f in h["floors"] for r in f["rooms"]}
+
+    def middle(room):
+        xs, ys = zip(*shapes[room])
+        return [round((min(xs) + max(xs)) / 2, 2), round((min(ys) + max(ys)) / 2, 2)]
+    for c in [*h.get("cameras", []), *h.get("doorbells", [])]:
+        for k, v in dict(at=middle(c["room"]), height=2.3, turn=0, tilt=-20, fov=90).items():
+            c.setdefault(k, v)
+    for b in h.get("doorbells", []):
+        x, y = b["at"]
+        b.setdefault("way", [[x, y + 3], [x, y + 1]])
+    for m in h.get("media", []):
+        m.setdefault("at", [[*middle(m["room"]), 1, 0]])
+    for key in ("mower", "vacuum"):
+        if key in h:
+            h[key].setdefault("dock", [*middle(h[key]["room"]), 0])
+    if "gate" in h:
+        x, y = middle(h["gate"]["room"])
+        h["gate"].setdefault("leaves", [[x - 1.5, y], [x + 1.5, y]])
+    return h
+
+
+def pretend(h):
+    """For the demo only: a made-up name for each part that this home does not have, so that it can be shown."""
+    for key, kind, rows in (("private", "switch", h.get("cameras", [])), ("moisture", "sensor", h.get("watering", [])), ("safety", "binary_sensor", [h.get("gate")]),
+                            ("auto", "switch", [h.get("sun_roof")]), ("filter", "sensor", [h.get("ventilation")]), ("battery", "sensor", [h.get("mower"), h.get("vacuum")]), ("limit", "number", [h.get("car")]), ("ready", "time", [h.get("car")]),
+                            ("tasks", "todo", [h.get("board")]), ("shopping", "todo", [h.get("board")]), ("dates", "calendar", [h.get("board")]), ("bin", "sensor", [h.get("vacuum")])):
+        for i, row in enumerate(rows):
+            if row:
+                row.setdefault(key, f"{kind}.demo_pretend_{key}_{row.get('id', i)}")
+    # A robot drives in the demo only where the drawing has a lawn, or a floor, for it.
+    if "mower" in h and not any(r["kind"] == "lawn" for f in h["floors"] if f.get("outside") for r in f["rooms"]):
+        del h["mower"]
+    if "vacuum" in h and not any(inside(h["vacuum"]["dock"][:2], r["shape"]) and r["kind"] != "garage" for f in h["floors"] if not f.get("outside") for r in f["rooms"]):
+        del h["vacuum"]
+    return h
 
 
 class Home:
@@ -332,9 +411,9 @@ class Home:
         wrong = mistakes(data)
         if wrong:
             raise Wrong("\n".join(wrong))
-        self.data = data
+        self.data = placed(data)
         self.name, self.tz = data["name"], ZoneInfo(data["time_zone"])
-        self.allow = {"change": False, "locks": False, "alarm": False, **(data.get("allow") or {})}  # what is not said is not allowed
+        self.allow = {"change": False, "locks": False, "alarm": False, "automations": False, **(data.get("allow") or {})}  # what is not said is not allowed
         self.rooms = {r["id"]: {**r, "floor": f["id"]} for f in data["floors"] for r in f["rooms"]}
         self.lights = {l["id"]: {**l, "room": r["id"]} for r in self.rooms.values() for l in r.get("lights", [])}
         self.locks = {k["id"]: k for k in data.get("locks", [])}

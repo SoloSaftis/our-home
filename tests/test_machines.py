@@ -53,7 +53,7 @@ class Ways(unittest.TestCase):
             self.assertLess(math.dist(g.at(plan["start"]), FILE[name]["dock"][:2]), .6, name)
 
     def test_the_file_is_checked(self):
-        for change, words in ((lambda d: d["mower"].pop("dock"), "dock needs"), (lambda d: d["pool"].update(heat_watts=1), "heat_watts"), (lambda d: d["safety"][0].update(kind="fire"), "water or smoke"),
+        for change, words in ((lambda d: d["mower"].update(dock=[1]), "dock needs"), (lambda d: d["pool"].update(heat_watts=1), "heat_watts"), (lambda d: d["safety"][0].update(kind="fire"), "water or smoke"),
                               (lambda d: d["blinds"][0].update(room="attic"), "room does not exist"), (lambda d: d.pop("ventilation"), "by must be")):
             d = copy.deepcopy(FILE)
             change(d)

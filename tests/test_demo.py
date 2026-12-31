@@ -3,6 +3,7 @@ import copy
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from datetime import datetime
 import tempfile
@@ -534,8 +535,11 @@ class Web(unittest.TestCase):
 
 class NoRealHome(unittest.TestCase):
     def test_the_demo_cannot_reach_out(self):
-        """The app has no code that opens a connection to anything."""
+        """Only link.py can open a connection, and the demo never loads it."""
+        run = "import sys, tempfile; sys.path.insert(0, '.'); from ourhome.house import make; make('home.json', tempfile.mkdtemp()); assert not {'ourhome.link', 'ourhome.real', 'ourhome.draft', 'urllib.request'} & set(sys.modules)"
+        self.assertEqual(subprocess.run([sys.executable, "-c", run], cwd=ROOT).returncode, 0)
         for f in (ROOT / "ourhome").glob("*.py"):
+            if f.name == "link.py": continue
             for w in ("http.client", "urllib", "socket", "requests", "subprocess", "aiohttp"): self.assertNotIn(w, f.read_text(), f.name)
         for f in (ROOT / "web").rglob("*"):
             if f.suffix not in (".js", ".html", ".css", ".svg") or "vendor" in f.parts: continue

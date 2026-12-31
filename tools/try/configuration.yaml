@@ -1,0 +1,55 @@
+# Invented devices from Home Assistant's own demo, and a few of ours. No such home exists.
+homeassistant: {name: Birch Cottage, latitude: 51.5, longitude: -0.1, elevation: 20, unit_system: metric, time_zone: Europe/London, currency: GBP, country: GB, language: en}
+http: {}
+api: {}
+frontend: {}
+history: {}
+recorder: {commit_interval: 1}
+stream: {}
+demo: {}
+template:
+  - sensor:
+      - {name: Whole house power, unique_id: whole_power, unit_of_measurement: kW, device_class: power, state_class: measurement, state: "1.25"}
+willow: {}
+# The watering script and its safety stop, as docs/WATERING.md writes them, for the front lawn
+script:
+  water_front:
+    alias: Water front lawn
+    mode: single
+    fields:
+      minutes: {name: Minutes, required: true, selector: {number: {min: 1, max: 1, step: 1}}}
+    sequence:
+      - condition: template
+        value_template: "{{ minutes is integer and 1 <= minutes <= 1 }}"
+      - {condition: state, entity_id: automation.front_lawn_safety_stop, state: "on"}
+      - {condition: state, entity_id: switch.demo_water_front, state: "off"}
+      - {action: switch.turn_on, target: {entity_id: switch.demo_water_front}}
+      - wait_for_trigger:
+          - {trigger: state, entity_id: switch.demo_water_front, to: "off"}
+        timeout: {minutes: "{{ minutes | int }}"}
+        continue_on_timeout: true
+      - {action: switch.turn_off, target: {entity_id: switch.demo_water_front}}
+person:
+  - {id: demo_robin, name: Demo Robin, device_trackers: [device_tracker.demo_paulus]}
+  - {id: demo_alex, name: Demo Alex, device_trackers: [device_tracker.demo_anne_therese]}
+automation:
+  - id: demo_evening
+    alias: Evening lights
+    triggers: [{trigger: time, at: "21:00:00"}]
+    conditions: []
+    actions: [{action: light.turn_on, target: {entity_id: light.demo_arc}}]
+  - id: front_lawn_safety_stop
+    alias: Front lawn safety stop
+    initial_state: true
+    mode: single
+    triggers:
+      - {trigger: homeassistant, event: start, id: boot}
+      - {trigger: state, entity_id: switch.demo_water_front, to: "on", for: {minutes: 1}, id: overdue}
+      - {trigger: time_pattern, seconds: "/15", id: retry}
+    conditions:
+      - condition: or
+        conditions:
+          - {condition: trigger, id: boot}
+          - {condition: state, entity_id: switch.demo_water_front, state: "on", for: {minutes: 1}}
+    actions:
+      - {action: switch.turn_off, target: {entity_id: switch.demo_water_front}}

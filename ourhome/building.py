@@ -97,6 +97,7 @@ def flood(rooms, things, start, body=.24, cell=.1):
 
 def faults(h):
     out = []
+    h = {**h, "floors": [{**f, "rooms": [{"lights": [], "furniture": [], "doors": [], "windows": [], **r} for r in f["rooms"]]} for f in h["floors"]]}
     say = lambda r, t: out.append(f"{r['name']}: {t}")
     floors = [f for f in h["floors"] if not f.get("outside")]
     plot = next((f for f in h["floors"] if f.get("outside")), None)

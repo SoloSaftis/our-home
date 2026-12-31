@@ -28,14 +28,35 @@ class People:
     def __init__(self, path, home, clock=time.time):
         self.path, self.home, self.clock, self.mu = Path(path), home, clock, threading.RLock()
         self.sessions, self.wrong = {}, {}
-        self.all = json.loads(self.path.read_text()) if self.path.exists() else {}
+        self.all, self.stamp = {}, None
+        self.load()
+
+    def load(self):
+        try:
+            self.stamp = self.path.stat().st_mtime_ns
+            rows = json.loads(self.path.read_text(encoding="utf8"))
+        except FileNotFoundError:
+            self.stamp = None
+            return
+        except ValueError:
+            rows = None
+        good = lambda p: (isinstance(p, dict) and isinstance(p.get("name"), str) and type(p.get("owner")) is bool and all(isinstance(p.get(k), list) for k in ("rooms", "rights"))
+                          and isinstance(p.get("user", ""), str) and all(isinstance(p.get(k, {}), dict) for k in ("password", "key")))
+        if not isinstance(rows, dict) or not all(map(good, rows.values())):
+            raise No(500, f"{self.path} cannot be read. Put back a copy of it, or move it away and run: python3 -m ourhome owner")
+        self.all = rows
 
     def save(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        if self.stamp is not None and self.path.exists() and self.path.stat().st_mtime_ns != self.stamp:
+            self.load()  # such as a new password for the owner, made while the page runs. It must not be undone
+            self.sessions.clear()
+            raise No(409, "The list of people was changed by another program, and is read again. Sign in and try once more")
         new = self.path.with_suffix(".new")
         with os.fdopen(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
             json.dump(self.all, f, indent=1)
         os.replace(new, self.path)
+        self.stamp = self.path.stat().st_mtime_ns
 
     # ---- coming in
     def slow_down(self, name):
@@ -44,8 +65,9 @@ class People:
             raise No(429, f"Too many tries. Wait {int(until - self.clock()) + 1} seconds")
 
     def missed(self, name):
-        if len(self.wrong) > 1000:
-            self.wrong.clear()
+        if len(self.wrong) > 1000:  # made-up names are forgotten, never those that exist
+            real = {"user " + p["user"][:40] for p in self.all.values() if "user" in p} | {"key " + i for i in self.all}
+            self.wrong = {k: v for k, v in self.wrong.items() if k in real}
         n = self.wrong.get(name, (0, 0))[0] + 1
         self.wrong[name] = (n, self.clock() + min(60, 2 ** (n - 4)) if n >= 5 else 0)
 

@@ -151,5 +151,5 @@ def plans(floors, mower, vacuum):
 
 def of(home):
     m, v = home.data.get("mower"), home.data.get("vacuum")
-    slim = [dict(outside=f.get("outside"), rooms=[dict(id=r["id"], kind=r["kind"], shape=r["shape"], doors=r["doors"], furniture=r["furniture"], lights=[dict(at=l["at"], also=l.get("also", [])) for l in r.get("lights", [])]) for r in f["rooms"]]) for f in home.data["floors"]]
+    slim = [dict(outside=f.get("outside"), rooms=[dict(id=r["id"], kind=r["kind"], shape=r["shape"], doors=r.get("doors", []), furniture=r.get("furniture", []), lights=[dict(at=l["at"], also=l.get("also", [])) for l in r.get("lights", [])]) for r in f["rooms"]]) for f in home.data["floors"]]
     return plans(json.dumps(slim), tuple(m["dock"][:2]) if m else None, tuple(v["dock"][:2]) if v else None)

@@ -2,6 +2,7 @@
 import hashlib
 import io
 import tempfile
+from email.message import Message
 
 if not hasattr(hashlib, "scrypt"):  # not in every browser Python. Here a password guards nothing: the house is invented and is forgotten with the page
     hashlib.scrypt = lambda password, *, salt, n, r, p, dklen: hashlib.pbkdf2_hmac("sha256", password, salt, 1000, dklen) if hasattr(hashlib, "pbkdf2_hmac") else hashlib.sha256(salt + password).digest()[:dklen]
@@ -17,7 +18,9 @@ token = ""
 class Here(Page):
     def __init__(self, method, path, body, kind, mark):
         self.path, self.rfile, self.close_connection, self.out = path, io.BytesIO(body), False, (500, "{}")
-        self.headers = {"Host": "demo", "Content-Length": str(len(body)), "Content-Type": kind, "X-Our-Home": mark}
+        self.headers = Message()
+        for k, v in {"Host": "demo", "Content-Length": str(len(body)), "Content-Type": kind, "X-Our-Home": mark}.items():
+            self.headers[k] = v
         self.do_POST() if method == "POST" else self.do_GET()
 
     def token(self): return token
