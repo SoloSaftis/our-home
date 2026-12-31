@@ -173,4 +173,16 @@ label.lamp input[type=time]{grid-column:2;width:auto}
 .weather,.mach>*,.hours{min-width:0}
 .note.alarm{background:var(--red);color:#fff;font-size:20px}
 
+/* the weekly plan is a graph on each room's card. Its pop-up lies over what is below */
+.card.heat{display:flex;flex-direction:column}.planWant{display:flex;align-items:center;justify-content:space-between;color:var(--soft);min-height:44px}.planWant b,.planWant button{color:var(--ink);font-size:20px;font-weight:650}.planWant button{padding:0 14px;border-radius:22px;background:#ffffff1f}
+.planBox{position:relative;margin-top:8px}.card.heat:has(.planBox.open){position:relative;z-index:4;backdrop-filter:none}
+.planTabs{display:flex;padding:3px;border-radius:24px;background:#ffffff17}.planTabs button{flex:1;min-width:0;padding:0 2px;border-radius:21px;font-weight:600;font-size:14px;text-align:center}.planTabs [aria-pressed=true]{background:var(--ink);color:#2a2230}
+svg.plan{display:block;width:100%;margin-top:6px;cursor:copy;user-select:none;-webkit-user-select:none;touch-action:pan-y}.plan text{font-size:12px;fill:var(--soft)}.planGrid{stroke:#ffffff1f;fill:none}.planLine{stroke:var(--amber);stroke-width:3;fill:none;stroke-linejoin:round}.planWas{stroke:#7cc8ff;stroke-width:1.6;fill:none}.planNow{stroke:#fff;stroke-dasharray:2 3;opacity:.55}
+.planPoint{cursor:grab;touch-action:none;outline:0}.planPoint circle{fill:#fff;stroke:var(--amber);stroke-width:3}.planPoint .planHit{fill:transparent;stroke:none;touch-action:none}.planPoint.on circle:not(.planHit),.planPoint:focus-visible circle:not(.planHit){fill:var(--amber);stroke:#fff}.plan .planTip{font-size:14px;font-weight:700;fill:var(--ink);pointer-events:none}
+.planNew{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:3 2}.plan.rest .planLine,.plan.rest .planPoint{opacity:.5}.planSay{text-align:center;font-size:13px}
+.planPop{position:absolute;top:calc(100% - 40px);width:250px;z-index:6;display:grid;gap:10px;padding:14px;border-radius:20px;background:#3b3142;border:1px solid #ffffff52;box-shadow:0 14px 40px #000b;scroll-margin:20px 0 110px}.planTime{display:flex;gap:6px;align-items:center;font-size:18px}.planTime span{margin-right:auto;font-size:15px}
+.planPop select{font:inherit;font-size:18px;min-height:46px;color:var(--ink);background:#2a2230;border:1px solid #ffffff52;border-radius:12px;padding:0 8px}.planPop .want{margin:0;justify-content:space-between}.planBtns{display:flex;gap:6px}.planBtns .act{flex:1;justify-content:center;padding:0 8px;font-size:15px}
+.planMore{align-self:center;width:72px;display:grid;place-items:center;color:var(--soft);margin:auto auto -10px}.planBad{color:#ff9d92}
+.view.heat:has(.planPop){padding-bottom:240px}
+
 #loading{position:fixed;inset:0;z-index:99;display:grid;place-content:center;gap:8px;text-align:center;background:#1c1b1a;color:#fff;font-size:20px}#loading span{font-size:15px;opacity:.75}
